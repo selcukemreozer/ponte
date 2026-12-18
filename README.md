@@ -349,6 +349,12 @@ Probe sonrası yorumlama için `docs/tool-format-verification.md`, resmi kaynak
 bağlantıları ve 2026-12-18 tarihli değerler için
 `docs/official-references.md` dosyasına bakın.
 
+GSD v1 tarzı ayrıntılı proje kayıtları `.planning/` altında sürümlenir.
+Kurulu GSD v2.78.1 CLI'sinin kullandığı `.gsd/` çalışma zamanı durumu
+(`.gsd/STATE.md`, M001 yol haritası ve dilim/task kayıtları) yerel çalışma
+kopyasında tutulur ve `.gitignore` ile izlenmez; `gsd headless query` aktif
+olarak `M001/S02/T02` canlı OAuth probe'unu gösterir.
+
 ## Bilinen sınırlamalar
 
 - OAuth giriş akışı ve canlı OpenAI probe'u kullanıcı etkileşimi gerektirir.
