@@ -1,0 +1,22 @@
+{
+  "format": "top-level",
+  "http_status": 200,
+  "request_id": "",
+  "request_file": "20261218T150756Z-top-level.followup.request.json",
+  "sse_file": "20261218T150756Z-top-level.followup.sse.txt",
+  "event_types": {
+    "response.completed": 1,
+    "response.content_part.added": 1,
+    "response.content_part.done": 1,
+    "response.created": 1,
+    "response.in_progress": 1,
+    "response.metadata": 1,
+    "response.output_item.added": 1,
+    "response.output_item.done": 1,
+    "response.output_text.delta": 15,
+    "response.output_text.done": 1
+  },
+  "completed": true,
+  "function_calls": [],
+  "output_text": "Istanbul is currently sunny and 22°C (72°F). ☀️"
+}

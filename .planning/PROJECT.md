@@ -17,20 +17,20 @@ sağlayıcıya giden güvenilir bir Anthropic Messages uyumluluk katmanı sunmak
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Yerel token dosyalarını koruyan, yeniden başlatmalarda aynı kalan OAuth
+  host kimliği ve PKCE tabanlı OpenAI OAuth akışı — Phase 1.
+- ✓ OpenAI Responses API için güvenli, akışlı ve çift yönlü Anthropic
+  Messages protokol çevirisi — Phase 3, canlı gateway smoke dahil.
+- ✓ Namespace/top-level function tool biçimlerinin resmi doküman ve canlı
+  probe ile doğrulanması — Phase 2; 2026-12-18 canlı probe, iki biçim de başarılı.
+- ✓ OpenAI OAuth ve DeepSeek sağlayıcıları arasında önek ve yapılandırma
+  tabanlı yönlendirme — Phase 4.
+- ✓ Claude Desktop 3P Gateway uyumluluğu ve `gw` sarmalayıcı CLI'si — Phase 5.
+- ✓ Kapsamlı çevrimdışı testler, README ve güncel resmi kaynak referansları — Phase 5.
 
 ### Active
 
-- [ ] Yerel token dosyalarını koruyan, yeniden başlatmalarda aynı kalan OAuth
-  host kimliği ve PKCE tabanlı OpenAI OAuth akışı.
-- [ ] OpenAI Responses API için güvenli, akışlı ve çift yönlü Anthropic
-  Messages protokol çevirisi.
-- [ ] Namespace/top-level function tool biçimlerinin resmi doküman ve canlı
-  probe ile doğrulanması; çalışan biçimin çevirmene sabitlenmesi.
-- [ ] OpenAI OAuth ve DeepSeek sağlayıcıları arasında önek ve yapılandırma
-  tabanlı yönlendirme.
-- [ ] Claude Desktop 3P Gateway uyumluluğu ve `gw` sarmalayıcı CLI'si.
-- [ ] Kapsamlı çevrimdışı testler, README ve güncel resmi kaynak referansları.
+(None — v1 yerel doğrulama tamamlandı)
 
 ### Out of Scope
 
@@ -49,10 +49,12 @@ sağlayıcıya giden güvenilir bir Anthropic Messages uyumluluk katmanı sunmak
 - Başlangıç tarihi: 2026-12-18.
 - Python 3.11+ hedefi; geliştirme ortamındaki Python 3.14.
 - GSD v2.78.1 kullanılır; yol haritası beş dikey dilime ayrılmıştır.
-- Resmi OpenAI SIWC belgeleri function tool'ların namespace içinde
-  gruplanmasını veya `additional_tools` ile verilmesini söyler; açık top-level
-  `type: "function"` biçiminin bu plan kapsamındaki doğrudan rota tarafından
-  reddedilebileceği varsayılır ve canlı probe ile doğrulanmalıdır.
+- 2026-12-18 canlı probe'u (`gpt-6.3-astra`): resmi SIWC belgesi function
+  tool'ları namespace/additional_tools altında listelerken API aynı aracı
+  doğrudan top-level `type: "function"` biçiminde de kabul etti. İki biçim de
+  HTTP 200, geçerli `function_call` ve `function_call_output` sonrasında final
+  metni döndürdü. Ana çevirmen varsayılan olarak namespace'te kaldı; ham
+  kanıtlar `docs/probes/2026-12-18T150756Z/` altındadır.
 - Claude Desktop'un otomatik model keşfi yalnızca kimliği `claude` veya
   `anthropic` içeren modelleri gösterir. Bu nedenle gateway, sağlayıcı önekli
   Claude uyumlu yönlendirme kimlikleri sunacak; sağlayıcıların yerel model
@@ -77,10 +79,10 @@ sağlayıcıya giden güvenilir bir Anthropic Messages uyumluluk katmanı sunmak
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Paket adı `ponte`, komut `gw` | Depo adı Ponte; kısa komut günlük kullanımı kolaylaştırır | ✓ Good |
-| OpenAI function tool varsayılanı namespace | Resmi SIWC önizleme notu function tool'ların namespace içinde verilmesini söyler | — Pending (canlı probe) |
+| OpenAI function tool varsayılanı namespace | Resmi SIWC önizleme notu namespace/additional_tools der; canlı probe top-level'ın da çalıştığını gösterdi | ✓ Good — varsayılan namespace, canlı doğrulandı |
 | Claude uyumlu, sağlayıcı önekli keşif kimlikleri | Claude Code/Desktop model filtresi `claude`/`anthropic` arar | ✓ Good |
 | DeepSeek'de yerel Anthropic uç noktası passthrough | Çift çeviri yapmadan araç ve düşünme bloklarını korur | ✓ Good |
 | Uzak sunucu/TLS kapsam dışı | Yerel tek kullanıcılı güvenlik sınırını korur | ✓ Good |
 
 ---
-*Last updated: 2026-12-18 after implementation and offline verification*
+*Last updated: 2026-12-18 after the live OAuth function-tool probe and gateway smoke test*

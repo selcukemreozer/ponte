@@ -11,7 +11,7 @@ sarmalayıcısı, dokümantasyon ve uçtan uca doğrulamayı tamamlar.
 
 - [x] **Phase 1: Foundation and OAuth** - Paket, yapılandırma, güvenli depolama,
   host kimliği ve yenileme rotasyonlu OAuth akışı.
-- [ ] **Phase 2: Tool-format contract** - Top-level ve namespace probe'u;
+- [x] **Phase 2: Tool-format contract** - Top-level ve namespace probe'u;
   çalışan biçimin kanıtı ve tool akışı sözleşme testleri.
 - [x] **Phase 3: OpenAI translation** - İki yönlü istek/yanıt/SSE çevirisi ve
   Messages HTTP yüzeyi.
@@ -48,7 +48,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 02-01: Tool probe and contract tests
+- [x] 02-01: Tool probe and contract tests
 
 ### Phase 3: OpenAI translation
 **Goal**: Anthropic Messages istemcisine OpenAI Responses arkasında akışlı ve
@@ -97,7 +97,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation and OAuth | 1/1 | Complete | 2026-12-18 |
-| 2. Tool-format contract | 0/1 | In progress — offline harness complete; live OAuth probe waiting | - |
+| 2. Tool-format contract | 1/1 | Complete — top-level ve namespace canlı probe'u başarılı | 2026-12-18 |
 | 3. OpenAI translation | 1/1 | Complete | 2026-12-18 |
 | 4. Provider routing | 1/1 | Complete | 2026-12-18 |
 | 5. Desktop, CLI and docs | 1/1 | Complete | 2026-12-18 |

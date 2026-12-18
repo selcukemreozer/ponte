@@ -1,0 +1,22 @@
+{
+  "format": "namespace",
+  "http_status": 200,
+  "request_id": "",
+  "request_file": "20261218T150756Z-namespace.followup.request.json",
+  "sse_file": "20261218T150756Z-namespace.followup.sse.txt",
+  "event_types": {
+    "response.completed": 1,
+    "response.content_part.added": 1,
+    "response.content_part.done": 1,
+    "response.created": 1,
+    "response.in_progress": 1,
+    "response.metadata": 1,
+    "response.output_item.added": 1,
+    "response.output_item.done": 1,
+    "response.output_text.delta": 14,
+    "response.output_text.done": 1
+  },
+  "completed": true,
+  "function_calls": [],
+  "output_text": "Istanbul is currently sunny, with a temperature of 22°C."
+}

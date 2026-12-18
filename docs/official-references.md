@@ -45,6 +45,12 @@ veya `additional_tools` girdisiyle verilir. `temperature`, `top_p`,
 `max_output_tokens` ve `metadata` gibi alanlar desteklenmez; çevirmen bunları
 göndermez.
 
+**Canlı gözlem (2026-12-18):** Bu belge function/custom tool'ları namespace
+veya `additional_tools` içinde listeliyor. `gpt-6.3-astra` ile yapılan canlı
+probe'da aynı function tool doğrudan top-level biçimde de HTTP 200 döndürdü.
+Kanıtlar ve ayrıntılar
+[`docs/tool-format-verification.md`](tool-format-verification.md) içindedir.
+
 ## OpenAI Responses / function calling
 
 - [Create a model response](https://developers.openai.com/api/reference/resources/responses/methods/create)

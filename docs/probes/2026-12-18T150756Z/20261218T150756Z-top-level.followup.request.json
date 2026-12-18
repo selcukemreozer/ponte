@@ -1,0 +1,53 @@
+{
+  "model": "gpt-6.3-astra",
+  "input": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Use the get_weather function to check Istanbul. Call the tool now; do not answer directly."
+        }
+      ]
+    },
+    {
+      "type": "function_call",
+      "id": "fc_0591d520b61557fd016b254c4eb3d487d2b0d502472915ed4d",
+      "call_id": "call_3118182a0fe24383939ade67292bc21b",
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Istanbul\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_3118182a0fe24383939ade67292bc21b",
+      "output": "{\"city\":\"Istanbul\",\"temperature_c\":22,\"condition\":\"sunny\"}"
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "get_weather",
+      "description": "Get the current weather for a city. Call this when the user asks about weather.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name, for example Istanbul"
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "additionalProperties": false
+      },
+      "strict": false
+    }
+  ],
+  "store": false,
+  "stream": true,
+  "include": [
+    "reasoning.encrypted_content"
+  ]
+}

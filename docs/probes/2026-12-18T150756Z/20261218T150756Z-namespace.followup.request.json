@@ -1,0 +1,61 @@
+{
+  "model": "gpt-6.3-astra",
+  "input": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Use the get_weather function to check Istanbul. Call the tool now; do not answer directly."
+        }
+      ]
+    },
+    {
+      "type": "function_call",
+      "id": "fc_00e135c2308a7e3b016b254c523b4487d2a68c53d99706b42e",
+      "call_id": "call_bb6cc813927343bca0b463a9be22e29b",
+      "namespace": "ponte",
+      "name": "get_weather",
+      "arguments": "{\"city\":\"Istanbul\"}",
+      "status": "completed"
+    },
+    {
+      "type": "function_call_output",
+      "call_id": "call_bb6cc813927343bca0b463a9be22e29b",
+      "output": "{\"city\":\"Istanbul\",\"temperature_c\":22,\"condition\":\"sunny\"}"
+    }
+  ],
+  "tools": [
+    {
+      "type": "namespace",
+      "name": "ponte",
+      "description": "Client-side function tools provided by the Ponte gateway.",
+      "tools": [
+        {
+          "type": "function",
+          "name": "get_weather",
+          "description": "Get the current weather for a city. Call this when the user asks about weather.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "city": {
+                "type": "string",
+                "description": "City name, for example Istanbul"
+              }
+            },
+            "required": [
+              "city"
+            ],
+            "additionalProperties": false
+          },
+          "strict": false
+        }
+      ]
+    }
+  ],
+  "store": false,
+  "stream": true,
+  "include": [
+    "reasoning.encrypted_content"
+  ]
+}

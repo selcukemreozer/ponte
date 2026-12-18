@@ -1,0 +1,149 @@
+{
+  "created_at": "2026-12-18T15:08:04.842097+00:00",
+  "model": "gpt-6.3-astra",
+  "results": [
+    {
+      "format": "top-level",
+      "model": "gpt-6.3-astra",
+      "created_at": "2026-12-18T15:07:58.865923+00:00",
+      "http_status": 200,
+      "request_id": "",
+      "request_file": "20261218T150756Z-top-level.request.json",
+      "sse_file": "20261218T150756Z-top-level.sse.txt",
+      "event_types": {
+        "response.completed": 1,
+        "response.created": 1,
+        "response.function_call_arguments.delta": 6,
+        "response.function_call_arguments.done": 1,
+        "response.in_progress": 1,
+        "response.metadata": 1,
+        "response.output_item.added": 1,
+        "response.output_item.done": 1
+      },
+      "event_count": 13,
+      "completed": true,
+      "function_calls": [
+        {
+          "type": "function_call",
+          "id": "fc_0591d520b61557fd016b254c4eb3d487d2b0d502472915ed4d",
+          "call_id": "call_3118182a0fe24383939ade67292bc21b",
+          "name": "get_weather",
+          "arguments": "{\"city\":\"Istanbul\"}",
+          "status": "completed"
+        }
+      ],
+      "output_text": "",
+      "function_call": {
+        "type": "function_call",
+        "call_id": "call_3118182a0fe24383939ade67292bc21b",
+        "name": "get_weather",
+        "namespace": null,
+        "arguments": "{\"city\":\"Istanbul\"}",
+        "id": "fc_0591d520b61557fd016b254c4eb3d487d2b0d502472915ed4d"
+      },
+      "parsed_arguments": {
+        "city": "Istanbul"
+      },
+      "function_call_output": {
+        "type": "function_call_output",
+        "call_id": "call_3118182a0fe24383939ade67292bc21b",
+        "output": "{\"city\":\"Istanbul\",\"temperature_c\":22,\"condition\":\"sunny\"}"
+      },
+      "followup": {
+        "format": "top-level",
+        "http_status": 200,
+        "request_id": "",
+        "request_file": "20261218T150756Z-top-level.followup.request.json",
+        "sse_file": "20261218T150756Z-top-level.followup.sse.txt",
+        "event_types": {
+          "response.completed": 1,
+          "response.content_part.added": 1,
+          "response.content_part.done": 1,
+          "response.created": 1,
+          "response.in_progress": 1,
+          "response.metadata": 1,
+          "response.output_item.added": 1,
+          "response.output_item.done": 1,
+          "response.output_text.delta": 15,
+          "response.output_text.done": 1
+        },
+        "completed": true,
+        "function_calls": [],
+        "output_text": "Istanbul is currently sunny and 22°C (72°F). ☀️"
+      },
+      "followup_file": "20261218T150756Z-top-level.followup.summary.json"
+    },
+    {
+      "format": "namespace",
+      "model": "gpt-6.3-astra",
+      "created_at": "2026-12-18T15:08:02.300242+00:00",
+      "http_status": 200,
+      "request_id": "",
+      "request_file": "20261218T150756Z-namespace.request.json",
+      "sse_file": "20261218T150756Z-namespace.sse.txt",
+      "event_types": {
+        "response.completed": 1,
+        "response.created": 1,
+        "response.function_call_arguments.delta": 6,
+        "response.function_call_arguments.done": 1,
+        "response.in_progress": 1,
+        "response.metadata": 1,
+        "response.output_item.added": 1,
+        "response.output_item.done": 1
+      },
+      "event_count": 13,
+      "completed": true,
+      "function_calls": [
+        {
+          "type": "function_call",
+          "id": "fc_00e135c2308a7e3b016b254c523b4487d2a68c53d99706b42e",
+          "call_id": "call_bb6cc813927343bca0b463a9be22e29b",
+          "namespace": "ponte",
+          "name": "get_weather",
+          "arguments": "{\"city\":\"Istanbul\"}",
+          "status": "completed"
+        }
+      ],
+      "output_text": "",
+      "function_call": {
+        "type": "function_call",
+        "call_id": "call_bb6cc813927343bca0b463a9be22e29b",
+        "name": "get_weather",
+        "namespace": "ponte",
+        "arguments": "{\"city\":\"Istanbul\"}",
+        "id": "fc_00e135c2308a7e3b016b254c523b4487d2a68c53d99706b42e"
+      },
+      "parsed_arguments": {
+        "city": "Istanbul"
+      },
+      "function_call_output": {
+        "type": "function_call_output",
+        "call_id": "call_bb6cc813927343bca0b463a9be22e29b",
+        "output": "{\"city\":\"Istanbul\",\"temperature_c\":22,\"condition\":\"sunny\"}"
+      },
+      "followup": {
+        "format": "namespace",
+        "http_status": 200,
+        "request_id": "",
+        "request_file": "20261218T150756Z-namespace.followup.request.json",
+        "sse_file": "20261218T150756Z-namespace.followup.sse.txt",
+        "event_types": {
+          "response.completed": 1,
+          "response.content_part.added": 1,
+          "response.content_part.done": 1,
+          "response.created": 1,
+          "response.in_progress": 1,
+          "response.metadata": 1,
+          "response.output_item.added": 1,
+          "response.output_item.done": 1,
+          "response.output_text.delta": 14,
+          "response.output_text.done": 1
+        },
+        "completed": true,
+        "function_calls": [],
+        "output_text": "Istanbul is currently sunny, with a temperature of 22°C."
+      },
+      "followup_file": "20261218T150756Z-namespace.followup.summary.json"
+    }
+  ]
+}

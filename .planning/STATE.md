@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: executing
+status: complete
 progress:
   total_phases: 5
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 5
-  completed_plans: 4
-  percent: 80
+  completed_plans: 5
+  percent: 100
 ---
 
 # Project State
@@ -17,24 +17,26 @@ See: .planning/PROJECT.md (updated 2026-12-18)
 
 **Core value:** Claude istemcilerine yerel, güvenilir ve sağlayıcı seçilebilir
 bir Anthropic Messages uyumluluk katmanı sunmak.
-**Current focus:** Phase 2 — canlı OpenAI tool-format probe kapanışı
+**Current focus:** M001 v1 tamamlandı — canlı OAuth probe dahil tüm doğrulamalar geçti.
 
 ## Current Position
 
-Phase: 2 of 5 (Tool-format contract)
-Plan: 1 of 1 in current phase
-Status: In progress — çevrimdışı harness ve testler tamam; canlı OAuth probe bekliyor
-Last activity: 2026-12-18 — uygulama, doküman ve çevrimdışı doğrulama tamamlandı
+Phase: 5 of 5 (tamamlandı)
+Plan: 5 of 5
+Status: Complete
+Last activity: 2026-12-18 — canlı `gpt-6.3-astra` probe'u ve gerçek gateway
+tool turu tamamlandı; ham kanıtlar `docs/probes/2026-12-18T150756Z/` altında.
 
-Progress: [████████░░] 80%
+Progress: [██████████] 100%
 
 ## Accumulated Context
 
 ### Decisions
 
 - Ponte adı ve `gw` komutu kullanılacak.
-- OpenAI function tool için varsayılan biçim resmi dokümana göre namespace
-  olarak uygulandı; canlı probe ile son teyit bekliyor.
+- OpenAI function tool için varsayılan biçim namespace olarak uygulandı ve
+  canlı olarak doğrulandı. Canlı probe top-level biçiminin de çalıştığını
+  gösterdi; namespace resmi dokümanla uyumlu varsayılan olarak kaldı.
 - Claude istemci keşfi için sağlayıcı önekli, `claude` içeren tam gateway
   kimlikleri sunuldu.
 - DeepSeek native Anthropic passthrough kullanır; güncel resmi belge
@@ -43,18 +45,16 @@ Progress: [████████░░] 80%
 
 ### Pending Todos
 
-- Kullanıcı hesabıyla `gw login openai` ve sonra
-  `python scripts/probe_tool_format.py` çalıştırılmalı.
+None — v1 kapsamındaki gereksinimlerin tamamı tamamlandı.
 
 ### Blockers/Concerns
 
-- Canlı probe kimlik bilgisi olmadan çalıştırılamaz. Bu nedenle TOOL-02 ve
-  TOOL-03 açık; Phase 2 tamamlanmış sayılmıyor. Çevrimdışı testler (71 passed,
-  1 skipped) ve resmi doküman kanıtı mevcut.
+None for v1. Canlı probe sonucu resmi "supported tools" listesinden daha geniş
+olduğu için rapor belge/API farkını açıkça kaydeder.
 
 ## Session Continuity
 
-Last session: 2026-12-18 18:00
-Stopped at: Kod, test, README ve kaynak doğrulaması tamam; canlı OAuth probe
-kullanıcı girişi bekliyor.
+Last session: 2026-12-18 18:08
+Stopped at: Canlı OAuth probe ve gateway smoke testi tamamlandı; belgeler ve
+GSD kayıtları güncellendi.
 Resume file: None

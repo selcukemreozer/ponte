@@ -44,9 +44,9 @@ bir Anthropic Messages uyumluluk katmanı sunmak.
 - [x] **TOOL-01**: `tests/test_function_tools.py` ve
   `scripts/probe_tool_format.py` aynı function tool'u top-level ve namespace
   biçimlerinde gönderir; SSE olaylarını ve hataları kaydeder.
-- [ ] **TOOL-02**: Probe, function_call → function_call_output → final answer
+- [x] **TOOL-02**: Probe, function_call → function_call_output → final answer
   geri dönüş zincirini her iki biçim için dener ve sonucu raporlar.
-- [ ] **TOOL-03**: Ana çevirmen, resmi doküman ve canlı probe kanıtına göre
+- [x] **TOOL-03**: Ana çevirmen, resmi doküman ve canlı probe kanıtına göre
   seçilen çalışan biçimi kullanır; biçim yapılandırılabilir kalır.
 - [x] **TOOL-04**: Tekil ve çok adımlı tool akışları çevrimdışı fixture
   testleriyle doğrulanır; canlı sonuç yoksa doğrulanmış sayılmaz.
@@ -132,8 +132,7 @@ bir Anthropic Messages uyumluluk katmanı sunmak.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | FOUND-01..03, OAUTH-01..08 | Phase 1 | Complete |
-| TOOL-01, TOOL-04 | Phase 2 | Complete (offline) |
-| TOOL-02, TOOL-03 | Phase 2 | In progress — canlı OAuth probe bekliyor |
+| TOOL-01..04 | Phase 2 | Complete |
 | TRANS-01..07 | Phase 3 | Complete |
 | ROUTE-01..06 | Phase 4 | Complete |
 | DESK-01..04, CLI-01..04, DOC-01..02 | Phase 5 | Complete |
@@ -145,5 +144,5 @@ bir Anthropic Messages uyumluluk katmanı sunmak.
 
 ---
 *Requirements defined: 2026-12-18*
-*Last updated: 2026-12-18 after implementation and offline verification;
-TOOL-02/TOOL-03 wait for an interactive OpenAI OAuth live probe.*
+*Last updated: 2026-12-18 after the live OAuth function-tool probe;
+all v1 requirements are complete.*

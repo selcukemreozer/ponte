@@ -46,14 +46,18 @@ kullanabilir.
 - OpenAI, Claude Desktop ve DeepSeek uç nokta/alan bilgileri 2026-12-18'de
   resmi belgelerle karşılaştırıldı; ayrıntılar
   [`docs/official-references.md`](docs/official-references.md) içindedir.
-- **Canlı OpenAI tool-format probe'u bu çalışma oturumunda çalıştırılmadı**;
-  interaktif bir OpenAI hesabı gerektirir. Resmi dokümanlar function tool'ların
-  namespace içinde verilmesini söyler; ana çevirmen bu nedenle namespace
-  kullanır. Gerçek SSE sonuçları için `gw login openai` sonrasında
-  `python scripts/probe_tool_format.py` çalıştırın. Ayrıntı ve boş sonuç
-  tablosu [`docs/tool-format-verification.md`](docs/tool-format-verification.md)
-  içindedir. Live probe çalışana kadar top-level/namespace karşılaştırmasının
-  canlı sonucu **doğrulanmış değildir**.
+- **Canlı OpenAI tool-format probe'u 2026-12-18'de `gpt-6.3-astra` ile
+  çalıştırıldı.** Aynı `get_weather` aracı top-level ve namespace
+  biçimlerinin ikisinde de HTTP 200, geçerli `function_call` ve
+  `function_call_output` sonrasında tamamlanan final metni döndürdü. Ana
+  çevirmen, resmi dokümanla uyumlu namespace biçimini varsayılan olarak
+  kullanmaya devam ediyor. Sonuç tablosu ve ham kayıtlar
+  [`docs/tool-format-verification.md`](docs/tool-format-verification.md) ile
+  [`docs/probes/2026-12-18T150756Z/`](docs/probes/2026-12-18T150756Z/)
+  altındadır.
+- Varsayılan namespace hattı ayrıca gerçek OAuth hesabıyla
+  `/v1/messages` üzerinden uçtan uca denendi: `tool_use` → `tool_result` →
+  `end_turn` final metni. Ayrıntılar aynı doğrulama belgesindedir.
 
 ## Kurulum
 
@@ -281,8 +285,10 @@ veya `anthropic` içermesi gerekir.
 
 `tool_format` (varsayılan `"namespace"`) ve `tool_namespace` (varsayılan
 `"ponte"`) `[providers.openai]` altında ayarlanır. Resmi ChatGPT-plan
-önizlemesi function tool'ların namespace içinde verilmesini söylediği için
-`"top-level"` yalnızca deneysel/karşılaştırma amaçlıdır. Ayrıntılar için
+önizlemesi function tool'ların namespace veya `additional_tools` içinde
+verilmesini söyler. Canlı probe'da `"top-level"` biçimi de kabul edildi;
+ancak resmi belgeyle uyumlu ve canlı olarak gateway hattından doğrulanmış
+varsayılan namespace olarak kaldı. Ayrıntılar için
 `docs/tool-format-verification.md` ve `scripts/probe_tool_format.py`.
 
 ## API yüzeyi
@@ -346,8 +352,8 @@ Test paketi; OAuth/PKCE akışı, token rotasyonu ve hata temizliği, çeviri ve
 SSE durum makinesi, OpenAI/DeepSeek sağlayıcıları, yönlendirme, Desktop
 başlık esnekliği, model keşfi sırası, `gw` sarmalayıcısının gerçek bir gateway
 başlatması ve alt-süreç ortam izolasyonunu kapsar. Bir gerçek ağ çağrısı veya
-gerçek OAuth hesabı gerektiren canlı tool-format probe'u opt-in'dir ve bu
-ortamda çalıştırılmamıştır.
+gerçek OAuth hesabı gerektiren canlı tool-format probe'u opt-in'dir; bu repodaki
+2026-12-18 koşusunun kanıtları `docs/probes/2026-12-18T150756Z/` altındadır.
 
 Probe sonrası yorumlama için `docs/tool-format-verification.md`, resmi kaynak
 bağlantıları ve 2026-12-18 tarihli değerler için
@@ -357,11 +363,12 @@ GSD v1 tarzı ayrıntılı proje kayıtları `.planning/` altında sürümlenir.
 Kurulu GSD v2.78.1 CLI'sinin kullandığı `.gsd/` çalışma zamanı durumu
 (`.gsd/STATE.md`, M001 yol haritası ve dilim/task kayıtları) yerel çalışma
 kopyasında tutulur ve `.gitignore` ile izlenmez; `gsd headless query` aktif
-olarak `M001/S02/T02` canlı OAuth probe'unu gösterir.
+görev kalmadığını ve M001'in beş diliminin de tamamlandığını gösterir.
 
 ## Bilinen sınırlamalar
 
-- OAuth giriş akışı ve canlı OpenAI probe'u kullanıcı etkileşimi gerektirir.
+- OAuth giriş akışı kullanıcı etkileşimi gerektirir; canlı probe için geçerli
+  bir OpenAI OAuth oturumu gerekir.
 - Yerleşik TLS yoktur; yalnızca loopback düz HTTP desteklenir.
 - Barındırılan çok kullanıcılı kullanım, hesap seçici ve merkezi yönetim yoktur.
 - Yalnızca istemci tarafından tanımlanan function tool'ları OpenAI'ye çevrilir;
