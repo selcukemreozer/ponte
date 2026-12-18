@@ -199,8 +199,10 @@ Sarmalayıcı yalnızca alt sürecin ortam kopyasına şunları ekler:
 - `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`;
 - seçilen sağlayıcıya önekli `ANTHROPIC_MODEL`,
   `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`,
-  `ANTHROPIC_DEFAULT_HAIKU_MODEL` ve eski sürümler için
-  `ANTHROPIC_SMALL_FAST_MODEL`.
+  `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `ANTHROPIC_DEFAULT_FABLE_MODEL` ve eski
+  sürümler için `ANTHROPIC_SMALL_FAST_MODEL`. Fable girişi de seçilen
+  sağlayıcının Opus alias'ına bağlanır; böylece menüdeki built-in Fable
+  seçimi varsayılan sağlayıcıya kaymaz.
 
 Bu nedenle farklı terminallerde `gw --openai` ve `gw --deepseek` oturumları
 birbirinin ortamını değiştirmez; her çocuk süreç kendi `openai/...` veya
@@ -249,6 +251,13 @@ konur:
   OpenAI model eşlemesindeki `claude-sonnet*` hedefine gider.
 - Aynı listede `deepseek/deepseek-flash`, `deepseek/deepseek-v4-pro` ve
   OpenAI'nin hesap kataloğundan gelen önekli modeller de bulunur.
+- Claude Code'un `claude`/`anthropic` filtresine takılan native modeller için
+  gateway ayrıca `claude-gateway-` önekli keşif alias'ları üretir. Örneğin
+  `openai/claude-gateway-gpt-6.3-astra` → `gpt-6.3-astra` ve
+  `deepseek/claude-gateway-deepseek-flash` → `deepseek-flash`. Model seçicide
+  bunlar `OpenAI · GPT-6.3-Astra` gibi görünür. Native
+  `openai/gpt-6.3-astra` kimliği de API yanıtında kalır; doğrudan
+  `--model openai/gpt-6.3-astra` ile kullanılabilir.
 
 Claude istemcileri yalnızca kimliğinde `claude` veya `anthropic` geçen
 modelleri keşif listesinde gösterdiğinden bu Claude uyumlu yönlendirme
@@ -258,6 +267,11 @@ modeline düşer; `default_provider` ve eşlemeler `config.toml` içinde tanıml
 İlk modelin çalışması için seçili sağlayıcının kimlik bilgisinin yapılandırılmış
 olması gerekir; örneğin DeepSeek için `DEEPSEEK_API_KEY`, OpenAI için
 `gw login openai`.
+
+Model keşfi Claude Code açılışında yapılır; yeni listeyi görmek için Claude
+Code oturumunu kapatıp yeniden açın. OpenAI hesap kataloğu gateway tarafında
+5 dakikaya kadar önbelleklenir; yeni bir model ilk anda görünmezse bu süreyi
+bekleyin veya gateway'i yeniden başlatın.
 
 `Test connection` sırasında gelebilecek kısa, araçsız `POST /v1/messages`
 istekleri (stream açık veya kapalı) 200 OK ve geçerli bir Messages API JSON/SSE

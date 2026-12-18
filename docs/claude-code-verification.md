@@ -66,6 +66,36 @@ isteği; ikinci POST, aynı oturumda `tool_result` geri gönderilerek final
 metnini almaya yönelik istektir. Böylece gerçek Claude Code istemcisinde
 `tool_use` → `tool_result` → final yanıt akışı doğrulanmış oldu.
 
+## 3. Native model keşfi düzeltmesi
+
+Claude Code, `/v1/models` yanıtındaki yalnızca kimliğinde `claude` veya
+`anthropic` geçen satırları model seçicisine ekler. Bu nedenle
+`openai/gpt-6.3-astra` gibi native kimlikler API yanıtında olmasına rağmen
+seçicide görünmüyordu. Gateway artık bu modeller için de Claude tarafından
+keşfedilebilen alias'lar üretir:
+
+```text
+openai/claude-gateway-gpt-6.3-astra  →  gpt-6.3-astra
+openai/claude-gateway-gpt-6.2-sol    →  gpt-6.2-sol
+deepseek/claude-gateway-deepseek-flash → deepseek-flash
+```
+
+Seçici etiketleri `OpenAI · GPT-6.3-Astra` gibi native adı ve sağlayıcıyı
+gösterir; native `openai/gpt-6.3-astra` kimlikleri de API yanıtında kalır.
+Alias'lar `gw --openai --model openai/gpt-6.3-astra` gibi doğrudan kullanımı
+engellemez.
+
+Yeni kod ayrı bir in-process gateway üzerinde canlı olarak doğrulandı:
+`GET /v1/models` 28 girdinin 17'sini Claude Code filtresinden geçen kimlikle
+döndürdü. `openai/claude-gateway-gpt-6.3-astra` ile `POST /v1/messages`
+HTTP 200, SSE `end_turn` ve `PONTE_NATIVE_ALIAS_OK` sonucunu verdi.
+
+Çalışan gateway süreci eski kodu yüklediği için bu değişiklikten sonra bir kez
+yeniden başlatılmalıdır. Claude Code model keşfini açılışta yaptığından yeni
+listeyi görmek için Claude Code oturumu da kapatılıp yeniden açılmalıdır.
+OpenAI'nin hesap kataloğu gateway'de 5 dakikaya kadar önbelleklenir; yeni bir
+model eklenirse bu süre beklendikten sonra Claude Code yeniden başlatılır.
+
 ## Notlar
 
 - Claude Code stderr'inde mevcut kullanıcı ortamından gelen iki uyarı vardı:

@@ -116,6 +116,13 @@ def test_route_model_prefixes_and_default() -> None:
     assert not no_prefix.explicit_prefix
     assert route_model("deepseek/claude-opus-5-5", config).upstream_model == "deepseek-v4-pro"
     assert route_model("deepseek/claude-haiku-5-5", config).upstream_model == "deepseek-flash"
+    assert (
+        route_model("openai/claude-gateway-gpt-6.3-astra", config).upstream_model == "gpt-6.3-astra"
+    )
+    assert (
+        route_model("deepseek/claude-gateway-deepseek-flash", config).upstream_model
+        == "deepseek-flash"
+    )
 
 
 def test_gateway_model_list_starts_with_discoverable_active_model() -> None:
@@ -137,6 +144,12 @@ def test_gateway_model_list_starts_with_discoverable_active_model() -> None:
     assert "deepseek/deepseek-v4-pro" in ids
     assert "openai/gpt-6.2-sol" in ids
     assert "openai/claude-opus-5-5" in ids
+    assert "openai/claude-gateway-gpt-6.2-sol" in ids
+    assert "deepseek/claude-gateway-deepseek-flash" in ids
+    wrapper = next(entry for entry in entries if entry["id"] == "openai/claude-gateway-gpt-6.2-sol")
+    assert wrapper["display_name"] == "OpenAI · GPT-6.2 Sol"
+    assert wrapper["upstream_model"] == "gpt-6.2-sol"
+    assert route_model(wrapper["id"], config).upstream_model == "gpt-6.2-sol"
     assert len(ids) == len(set(ids))
     assert entries[0]["upstream_model"] == route_model(ids[0], config).upstream_model
 

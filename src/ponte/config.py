@@ -42,6 +42,7 @@ DEFAULT_OPENAI_JWKS_URL = "https://auth.openai.com/.well-known/jwks.json"
 DEFAULT_OPENAI_ISSUER = "https://auth.openai.com"
 DEFAULT_OPENAI_RESOURCE = "https://api.openai.com/v1"
 DEFAULT_DEEPSEEK_BASE_URL = "https://api.deepseek.com/anthropic"
+NATIVE_DISCOVERY_PREFIX = "claude-gateway-"
 
 
 def default_provider_model_maps() -> dict[str, dict[str, str]]:
@@ -397,6 +398,13 @@ def resolve_model_name(model: str, provider: str, config: AppConfig) -> str:
     for pattern, target in mapping.items():
         if fnmatch.fnmatchcase(lowered, pattern.lower()):
             return target
+    # Claude Code's model picker ignores IDs that contain neither "claude" nor
+    # "anthropic". gateway_model_entries therefore adds this prefixed alias for
+    # native provider models; unwrap it back to the real upstream model ID.
+    if lowered.startswith(NATIVE_DISCOVERY_PREFIX):
+        native_model = model[len(NATIVE_DISCOVERY_PREFIX) :]
+        if native_model:
+            return native_model
     if provider == "deepseek":
         if model in config.deepseek.models or model.startswith("deepseek-"):
             return model

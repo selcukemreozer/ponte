@@ -49,6 +49,7 @@ def test_wrapper_environment_is_child_only_and_provider_scoped() -> None:
         "ANTHROPIC_DEFAULT_OPUS_MODEL",
         "ANTHROPIC_DEFAULT_SONNET_MODEL",
         "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+        "ANTHROPIC_DEFAULT_FABLE_MODEL",
         "ANTHROPIC_SMALL_FAST_MODEL",
     ):
         assert openai[key].startswith("openai/")

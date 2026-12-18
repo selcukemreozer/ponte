@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from .config import AppConfig, resolve_model_name
+from .config import NATIVE_DISCOVERY_PREFIX, AppConfig, resolve_model_name
 from .providers.base import ModelInfo
+
+PROVIDER_LABELS = {"openai": "OpenAI", "deepseek": "DeepSeek"}
 
 
 def _tier(alias: str) -> str | None:
@@ -14,6 +16,17 @@ def _tier(alias: str) -> str | None:
         if tier in lowered:
             return tier
     return None
+
+
+def _provider_label(provider: str) -> str:
+    return PROVIDER_LABELS.get(provider, provider.title())
+
+
+def _discoverable_native_display(provider: str, info: ModelInfo) -> str:
+    label = _provider_label(provider)
+    if info.display_name.lower().startswith(provider.lower()):
+        return info.display_name
+    return f"{label} · {info.display_name}"
 
 
 def _provider_models(
@@ -33,6 +46,8 @@ def gateway_model_entries(
     and Claude Desktop shows only recognizably Claude IDs. Each alias routes to
     the provider model selected by the configured ``model_map``. Native
     provider IDs remain in the list too, so callers can target them explicitly.
+    Native IDs lacking ``claude``/``anthropic`` also get a discoverable
+    ``claude-gateway-...`` alias, which the resolver unwraps before upstream.
     """
 
     order = [config.default_provider] + [
@@ -55,7 +70,7 @@ def gateway_model_entries(
             upstream = resolve_model_name(alias, provider, config)
             entry: dict = {
                 "id": model_id,
-                "display_name": f"{provider.title()} {upstream} ({tier.title() if tier else 'Claude'} alias)",
+                "display_name": f"{_provider_label(provider)} {upstream} ({tier.title() if tier else 'Claude'} alias)",
                 "description": f"Claude-compatible alias for {provider}/{upstream}.",
                 "provider": provider,
                 "upstream_model": upstream,
@@ -76,7 +91,27 @@ def gateway_model_entries(
                 {
                     "id": model_id,
                     "display_name": info.display_name,
-                    "description": info.description or f"{provider.title()} model {info.id}",
+                    "description": info.description
+                    or f"{_provider_label(provider)} model {info.id}",
+                    "provider": provider,
+                    "upstream_model": info.id,
+                    "type": "model",
+                }
+            )
+        for info in models:
+            model_id = f"{provider}/{info.id}"
+            if "claude" in model_id.lower() or "anthropic" in model_id.lower():
+                continue
+            discovery_id = f"{provider}/{NATIVE_DISCOVERY_PREFIX}{info.id}"
+            if discovery_id in seen:
+                continue
+            seen.add(discovery_id)
+            description = info.description or f"{_provider_label(provider)} model {info.id}"
+            out.append(
+                {
+                    "id": discovery_id,
+                    "display_name": _discoverable_native_display(provider, info),
+                    "description": f"{description} Claude Code discovery alias.",
                     "provider": provider,
                     "upstream_model": info.id,
                     "type": "model",

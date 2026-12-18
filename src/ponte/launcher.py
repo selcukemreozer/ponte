@@ -51,6 +51,10 @@ def provider_model_environment(config: AppConfig, provider: str) -> dict[str, st
         "ANTHROPIC_DEFAULT_SONNET_MODEL": sonnet,
         "ANTHROPIC_DEFAULT_OPUS_MODEL": opus,
         "ANTHROPIC_DEFAULT_HAIKU_MODEL": haiku,
+        # Current Claude Code builds also expose a built-in Fable alias. Pin it
+        # to this session's provider too, rather than falling back to the
+        # gateway's configured default provider.
+        "ANTHROPIC_DEFAULT_FABLE_MODEL": opus,
         # Older Claude Code releases still consult this variable for quick tasks.
         "ANTHROPIC_SMALL_FAST_MODEL": haiku,
     }
