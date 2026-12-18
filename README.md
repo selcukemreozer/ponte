@@ -39,6 +39,8 @@ kullanabilir.
 - Çalışırken TOML yapılandırmasını yeniden okuyan sağlayıcı/model yönlendirmesi.
 - `ponte login openai`, `ponte serve`, `ponte token` ve `ponte [--openai|--deepseek]
   [claude args...]` komutları; isteğe bağlı otomatik gateway başlatma.
+- Warp Terminal'de `🌉 Ponte · <sağlayıcı>` sekme başlığı ve ajan eşlemesiyle
+  Claude Code sekme logosu.
 
 ## Doğrulama durumu
 
@@ -235,6 +237,34 @@ sağlayıcı için `openai/...` veya `deepseek/...` öneki. Varsa `ANTHROPIC_API
 çocuk ortamından çıkarılır. Orijinal
 `claude` binary'si bulunur ve `subprocess` ile değiştirilmeden çalıştırılır;
 çıkış kodu sarmalayıcı tarafından aynen döndürülür.
+
+### Warp Terminal sekme logosu
+
+Warp, CLI ajanlarının sekme simgesini çalıştırılan komutun ilk kelimesine göre
+gösterir. `ponte` Warp'ın yerleşik ajan listesinde olmadığı için varsayılan
+olarak terminal simgesi görünür. Warp şu anda komut başına özel SVG simge
+yüklemeye izin vermiyor ([warpdotdev/warp#13519](https://github.com/warpdotdev/warp/issues/13519));
+bunun yerine `ponte` komutunu Warp'ın Claude Code ajanıyla eşleyin. Ponte
+zaten orijinal Claude Code CLI'sini sardığı için sekmede Claude Code logosu
+ve ajan araç çubuğu görünür.
+
+Warp ayarlarındaki **Settings → Agents → Third party CLI agents → Commands that
+enable the toolbar** bölümüne `^ponte(\s|$)` desenini ekleyip **Claude Code**
+seçin; veya `~/.warp/settings.toml` dosyasına şu satırları ekleyip Warp'ı
+yeniden başlatın:
+
+```toml
+[agents.third_party]
+cli_agent_toolbar_enabled_commands = { "^ponte(\\s|$)" = "Claude" }
+```
+
+Sarmalayıcı ayrıca Warp oturumlarında sekme başlığını OSC 2 ile
+`🌉 Ponte · OpenAI` / `🌉 Ponte · DeepSeek` olarak yazar. Başlığın Claude
+Code'un kendi başlığıyla ezilmemesi için yalnızca bu durumda, alt sürecin
+ortam kopyasına `CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1` eklenir. Bu davranış
+Warp dışında etkin değildir; çıktı bir terminale (TTY) bağlı değilse, örneğin
+`ponte --print ... | jq` hattında, kaçış dizisi yazılmaz ve ortam değişkeni
+eklenmez.
 
 ## Claude Desktop — Third-Party Inference (Gateway)
 
