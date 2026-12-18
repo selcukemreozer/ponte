@@ -70,6 +70,7 @@ def build_child_environment(
     # the local gateway. Remove them only from the child's copy.
     for key in (
         "ANTHROPIC_API_KEY",
+        "CLAUDE_CODE_OAUTH_TOKEN",
         "CLAUDE_CODE_USE_BEDROCK",
         "CLAUDE_CODE_USE_VERTEX",
         "CLAUDE_CODE_USE_FOUNDRY",

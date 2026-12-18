@@ -154,6 +154,15 @@ uyarı günlüğüne yazılır. Güncel değerleri denetlemek için
 
 ### Claude Code CLI
 
+> **Önemli:** `claude` komutunu doğrudan çalıştırmak, bu terminalde aşağıdaki
+> ortam değişkenleri export edilmiş değilse Ponte'yi devreye sokmaz; Claude
+> Code kayıtlı eski claude.ai hesabıyla açılmaya devam eder. Ponte üzerinden
+> çalıştırmak için `gw --openai` / `gw --deepseek` kullanın ya da aşağıdaki
+> değişkenleri aynı terminalde export edin. Kayıtlı claude.ai hesabı arayüzde
+> görünse bile `gw` alt sürecinde `ANTHROPIC_AUTH_TOKEN` önceliklidir; hangi
+> modelin kullanıldığını `--output-format json` çıktısındaki `modelUsage`
+> alanından doğrulayabilirsiniz.
+
 Doğrudan ortam değişkenleriyle:
 
 ```bash
@@ -195,8 +204,9 @@ Sarmalayıcı yalnızca alt sürecin ortam kopyasına şunları ekler:
 
 Bu nedenle farklı terminallerde `gw --openai` ve `gw --deepseek` oturumları
 birbirinin ortamını değiştirmez; her çocuk süreç kendi `openai/...` veya
-`deepseek/...` model önekini taşır. Varsa `ANTHROPIC_API_KEY` ile doğrudan
-bulut sağlayıcı anahtarları yalnızca çocuk ortamından çıkarılır. Orijinal
+`deepseek/...` model önekini taşır. Varsa `ANTHROPIC_API_KEY`,
+`CLAUDE_CODE_OAUTH_TOKEN` ve doğrudan bulut sağlayıcı anahtarları yalnızca
+çocuk ortamından çıkarılır. Orijinal
 `claude` binary'si bulunur ve `subprocess` ile değiştirilmeden çalıştırılır;
 çıkış kodu sarmalayıcı tarafından aynen döndürülür.
 

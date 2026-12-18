@@ -23,6 +23,7 @@ def test_wrapper_environment_is_child_only_and_provider_scoped() -> None:
         "PATH": "/usr/bin",
         "KEEP_ME": "yes",
         "ANTHROPIC_API_KEY": "stray-key",
+        "CLAUDE_CODE_OAUTH_TOKEN": "stale-claude-code-oauth-token",
         "CLAUDE_CODE_USE_BEDROCK": "1",
         "ANTHROPIC_AUTH_TOKEN": "old-token",
         "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
@@ -31,6 +32,7 @@ def test_wrapper_environment_is_child_only_and_provider_scoped() -> None:
     assert base["ANTHROPIC_API_KEY"] == "stray-key"
     assert base["ANTHROPIC_AUTH_TOKEN"] == "old-token"
     assert "ANTHROPIC_API_KEY" not in deep
+    assert "CLAUDE_CODE_OAUTH_TOKEN" not in deep
     assert "CLAUDE_CODE_USE_BEDROCK" not in deep
     assert deep["KEEP_ME"] == "yes"
     assert deep["ANTHROPIC_BASE_URL"] == "http://127.0.0.1:8787"
