@@ -58,6 +58,10 @@ kullanabilir.
 - Varsayılan namespace hattı ayrıca gerçek OAuth hesabıyla
   `/v1/messages` üzerinden uçtan uca denendi: `tool_use` → `tool_result` →
   `end_turn` final metni. Ayrıntılar aynı doğrulama belgesindedir.
+- **Claude Code CLI 2.1.332** ile `gw --openai` üzerinden basit metin testi ve
+  gerçek `Read` tool turu başarılı oldu: `tool_use` → `tool_result` → final
+  içerik. Ayrıntılar [`docs/claude-code-verification.md`](docs/claude-code-verification.md)
+  içindedir.
 
 ## Kurulum
 
