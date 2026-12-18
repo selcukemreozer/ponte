@@ -1,4 +1,4 @@
-# Requirements: AllCode
+# Requirements: Ponte
 
 **Defined:** 2026-12-18
 **Core Value:** Claude istemcilerine yerel, güvenilir ve sağlayıcı seçilebilir

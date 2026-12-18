@@ -18,7 +18,7 @@ from ..errors import (
     OAuthRefreshError,
     OAuthScopeError,
 )
-from ..paths import allcode_home
+from ..paths import ponte_home
 from ..security import atomic_write_json, ensure_private_dir, read_json, warn_if_permissive
 
 CHATGPT_SCOPE = "chatgpt.tokens.use.direct"
@@ -158,7 +158,7 @@ class CredentialStore:
         *,
         client_factory: Callable[[], httpx.Client] | None = None,
     ):
-        self.home = (home or allcode_home()).expanduser()
+        self.home = (home or ponte_home()).expanduser()
         self.credentials_path = self.home / "credentials.json"
         self.registration_path = self.home / "openai-registration.json"
         self.lock_path = self.home / "credentials.lock"

@@ -15,10 +15,10 @@ from .config import ConfigStore
 from .errors import ConfigError
 from .gateway_token import get_or_create_gateway_token
 from .launcher import GatewayLaunchError, run_claude_subprocess
-from .paths import allcode_home
+from .paths import ponte_home
 
 MAIN_HELP = """\
-gw — AllCode local gateway
+gw — Ponte local gateway
 
 Kullanım:
   gw login openai [--callback-port PORT] [--timeout SANİYE] [--no-browser]
@@ -88,7 +88,7 @@ def command_login(args: list[str]) -> int:
         def browser_open(url: str) -> bool:
             return _print_login_message(url, no_browser=ns.no_browser)
 
-        print("OpenAI Sign in with ChatGPT — AllCode yerel giriş akışı başlatılıyor.")
+        print("OpenAI Sign in with ChatGPT — Ponte yerel giriş akışı başlatılıyor.")
         print("İzin istenirken 'chatgpt.tokens.use.direct' kapsamına onay verin.")
         record = run_login_flow(
             config,
@@ -116,7 +116,7 @@ def command_serve(args: list[str]) -> int:
         config = runtime.config()
         if not endpoint_is_loopback(config.gateway.host):
             print(
-                "Hata: AllCode yalnızca loopback adresinde düz HTTP sunar. "
+                "Hata: Ponte yalnızca loopback adresinde düz HTTP sunar. "
                 "127.0.0.1 kullanın. Loopback dışı erişim için HTTPS sonlandıran ayrı bir ters vekil gerekir.",
                 file=sys.stderr,
             )
@@ -128,10 +128,8 @@ def command_serve(args: list[str]) -> int:
         token = runtime.token(config)
         del token  # create the persistent credential without printing it here
         app = create_app(runtime)
-        print(f"AllCode gateway: http://{config.gateway.host}:{port}")
-        print(
-            f"Gateway token dosyası: {allcode_home() / 'gateway-token'} (yazdırmak için: gw token)"
-        )
+        print(f"Ponte gateway: http://{config.gateway.host}:{port}")
+        print(f"Gateway token dosyası: {ponte_home() / 'gateway-token'} (yazdırmak için: gw token)")
         import uvicorn
 
         uvicorn.run(app, host=config.gateway.host, port=port, log_level=ns.log_level)
@@ -175,7 +173,7 @@ def command_wrapper(args: list[str]) -> int:
             config,
             config_path=config_store.path,
             args=claude_args,
-            home=allcode_home(),
+            home=ponte_home(),
         )
     except (GatewayLaunchError, ConfigError, ValueError) as exc:
         print(f"Hata: {exc}", file=sys.stderr)
@@ -192,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
         print(MAIN_HELP.rstrip())
         return 0
     if args[0] in {"-V", "--version"}:
-        print(f"AllCode {__version__}")
+        print(f"Ponte {__version__}")
         return 0
     if args[0] == "login":
         return command_login(args[1:])

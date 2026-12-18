@@ -32,7 +32,7 @@ Progress: [████████░░] 80%
 
 ### Decisions
 
-- AllCode adı ve `gw` komutu kullanılacak.
+- Ponte adı ve `gw` komutu kullanılacak.
 - OpenAI function tool için varsayılan biçim resmi dokümana göre namespace
   olarak uygulandı; canlı probe ile son teyit bekliyor.
 - Claude istemci keşfi için sağlayıcı önekli, `claude` içeren tam gateway

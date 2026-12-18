@@ -5,14 +5,14 @@ from collections.abc import AsyncIterator
 
 import pytest
 
-from allcode.streaming import (
+from ponte.streaming import (
     AnthropicStreamTranslator,
     ResponsesStreamError,
     aggregate_events,
     iter_sse_json,
     translate_sse_bytes,
 )
-from allcode.translate import DEFAULT_TOOL_NAMESPACE, build_responses_request
+from ponte.translate import DEFAULT_TOOL_NAMESPACE, build_responses_request
 
 
 def created(response_id: str = "resp_test") -> dict:
@@ -170,10 +170,10 @@ def test_function_call_stream_and_tool_use_result() -> None:
 
 def test_namespaced_function_name_falls_back_to_original_tool() -> None:
     events = function_events()
-    events[1]["item"]["name"] = "allcode.get_weather"
-    events[-2]["item"]["name"] = "allcode.get_weather"
+    events[1]["item"]["name"] = "ponte.get_weather"
+    events[-2]["item"]["name"] = "ponte.get_weather"
     events[-1] = completed([events[-2]["item"]])
-    out, _ = consume(events, original_tool_names={"get_weather"}, tool_namespace="allcode")
+    out, _ = consume(events, original_tool_names={"get_weather"}, tool_namespace="ponte")
     start = next(event for event in out if event["type"] == "content_block_start")
     assert start["content_block"]["name"] == "get_weather"
 
@@ -190,7 +190,7 @@ def test_reasoning_signature_can_be_replayed() -> None:
         "id": "fc_1",
         "call_id": "call_2",
         "name": "get_weather",
-        "namespace": "allcode",
+        "namespace": "ponte",
         "arguments": '{"city":"Ankara"}',
     }
     events = [
@@ -215,7 +215,7 @@ def test_reasoning_signature_can_be_replayed() -> None:
         {"type": "response.output_item.done", "output_index": 1, "item": call},
         completed([reasoning, call]),
     ]
-    out, _ = consume(events, original_tool_names={"get_weather"}, tool_namespace="allcode")
+    out, _ = consume(events, original_tool_names={"get_weather"}, tool_namespace="ponte")
     message = aggregate_events(out)
     thinking, tool = message["content"]
     assert thinking["type"] == "thinking"

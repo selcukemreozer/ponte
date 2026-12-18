@@ -1,6 +1,10 @@
-# AllCode
+<p align="center">
+  <img src="assets/ponte-logo.webp" alt="Ponte logosu" width="260">
+</p>
 
-AllCode, Anthropic Messages API isteklerini kabul eden **yerel ve tek
+<h1 align="center">Ponte</h1>
+
+Ponte, Anthropic Messages API isteklerini kabul eden **yerel ve tek
 kullanıcılı** bir AI gateway'idir. İsteği iki sağlayıcıdan birine iletir:
 
 - **OpenAI OAuth (`openai/...`)**: “Sign in with ChatGPT” ile alınan token'ları
@@ -54,10 +58,10 @@ kullanabilir.
 ## Kurulum
 
 Python 3.11+ gerekir. Claude Code CLI sisteminizde zaten kurulu olmalıdır;
-AllCode onu paketlemez veya değiştirmez.
+Ponte onu paketlemez veya değiştirmez.
 
 ```bash
-cd AllCode
+cd ponte
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
@@ -67,10 +71,10 @@ gw --help
 `gw` komutu `pyproject.toml` içindeki `[project.scripts]` girişiyle kurulur.
 
 İlk çalıştırmada kullanıcıya özel yapılandırma
-`~/.allcode/config.toml` konumunda oluşturulur. Örnek için
+`~/.ponte/config.toml` konumunda oluşturulur. Örnek için
 [`config.example.toml`](config.example.toml) dosyasına bakın. Yapılandırma
-arama sırası: `ALLCODE_CONFIG`, çalışma dizinindeki `config.toml`, sonra
-`~/.allcode/config.toml`. `ALLCODE_HOME` tüm yerel dosyaların kökünü
+arama sırası: `PONTE_CONFIG`, çalışma dizinindeki `config.toml`, sonra
+`~/.ponte/config.toml`. `PONTE_HOME` tüm yerel dosyaların kökünü
 değiştirebilir. `config.toml`, token'lar ve probe çıktıları `.gitignore`
 tarafından korunur; repoda sabit API anahtarı, token veya OAuth `client_id`
 yoktur.
@@ -109,15 +113,15 @@ gw login openai
 
 Komut sistem tarayıcısını açar, PKCE ile yetkilendirme yapar ve yerel
 callback'i dinler. İlk girişte `client_id=dynamic_agent_client`,
-`agent_name_hint=AllCode` ve kalıcı `ext_agent_host_id` kullanılır; callback'in
+`agent_name_hint=Ponte` ve kalıcı `ext_agent_host_id` kullanılır; callback'in
 döndürdüğü `oaiapp_...` istemci kimliği saklanır. İstenen kapsamlar
 `openid profile email offline_access resource.invoke
 chatgpt.tokens.use.direct`, kaynak `https://api.openai.com/v1` değeridir.
 Tarayıcıda ChatGPT plan kullanımı izni istenir.
 
-Token'lar `~/.allcode/credentials.json` (0600), host kimliği
-`~/.allcode/host-id.json` ve istemci kaydı
-`~/.allcode/openai-registration.json` dosyalarında tutulur. Erişim token'ı
+Token'lar `~/.ponte/credentials.json` (0600), host kimliği
+`~/.ponte/host-id.json` ve istemci kaydı
+`~/.ponte/openai-registration.json` dosyalarında tutulur. Erişim token'ı
 süresi dolmadan yenilenir; yeni refresh token rotasyonlu olarak atomik
 kaydedilir ve eşzamanlı yenilemeler kilitlenir. Token'lar kaynak dosyalara
 yazılmaz.
@@ -166,9 +170,9 @@ gw --openai --model opus       # kalan argümanlar claude'a aynen gider
 gw                             # config.toml içindeki default_provider
 ```
 
-`gw` gateway ayakta değilse arka planda `python -m allcode serve` başlatır,
+`gw` gateway ayakta değilse arka planda `python -m ponte serve` başlatır,
 `/healthz` ve `/v1/auth-check` ile hazır olduğunu doğrular. Başlatma sorunu
-olursa `~/.allcode/logs/gateway.log` dosyasının son satırlarını gösterir.
+olursa `~/.ponte/logs/gateway.log` dosyasının son satırlarını gösterir.
 Gateway'i elle başlatmak için `gw serve` kullanılabilir.
 
 Sarmalayıcı yalnızca alt sürecin ortam kopyasına şunları ekler:
@@ -210,7 +214,7 @@ Bu ayar Claude Desktop'ta yalnızca Code sekmesini değil, **Chat ve Cowork
 dahil tüm masaüstü oturumlarını** gateway üzerinden geçirir.
 
 Desktop, loopback dışındaki adreslerde düz HTTP kabul etmez; HTTPS zorunludur.
-AllCode yalnızca `127.0.0.1`/loopback üzerinde düz HTTP sunar ve uzak dağıtım
+Ponte yalnızca `127.0.0.1`/loopback üzerinde düz HTTP sunar ve uzak dağıtım
 için tasarlanmamıştır. Loopback dışı erişim gerekiyorsa ayrı bir HTTPS son
 buldurucu ters vekil gerekir; bu destek bu projenin kapsamında değildir.
 
@@ -276,7 +280,7 @@ yedek katalog kullanılır. Claude keşif uyumluluğu isteğe bağlı olarak
 veya `anthropic` içermesi gerekir.
 
 `tool_format` (varsayılan `"namespace"`) ve `tool_namespace` (varsayılan
-`"allcode"`) `[providers.openai]` altında ayarlanır. Resmi ChatGPT-plan
+`"ponte"`) `[providers.openai]` altında ayarlanır. Resmi ChatGPT-plan
 önizlemesi function tool'ların namespace içinde verilmesini söylediği için
 `"top-level"` yalnızca deneysel/karşılaştırma amaçlıdır. Ayrıntılar için
 `docs/tool-format-verification.md` ve `scripts/probe_tool_format.py`.

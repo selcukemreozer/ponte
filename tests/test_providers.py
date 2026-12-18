@@ -7,21 +7,21 @@ from pathlib import Path
 import httpx
 import pytest
 
-from allcode.auth.token_store import (
+from ponte.auth.token_store import (
     CHATGPT_SCOPE,
     CredentialRecord,
     CredentialStore,
     format_timestamp,
     utcnow,
 )
-from allcode.config import parse_config
-from allcode.errors import ProviderError, ProviderUnavailableError, TranslationError
-from allcode.models import gateway_model_entries
-from allcode.providers._http import deepseek_messages_url
-from allcode.providers.base import ModelInfo
-from allcode.providers.deepseek import DeepSeekProvider, validate_deepseek_payload
-from allcode.providers.openai_oauth import OpenAIProvider
-from allcode.routing import route_model
+from ponte.config import parse_config
+from ponte.errors import ProviderError, ProviderUnavailableError, TranslationError
+from ponte.models import gateway_model_entries
+from ponte.providers._http import deepseek_messages_url
+from ponte.providers.base import ModelInfo
+from ponte.providers.deepseek import DeepSeekProvider, validate_deepseek_payload
+from ponte.providers.openai_oauth import OpenAIProvider
+from ponte.routing import route_model
 
 
 def _weather_tool() -> dict:
@@ -42,7 +42,7 @@ def _openai_events() -> list[dict]:
         "id": "fc_1",
         "call_id": "call_1",
         "name": "get_weather",
-        "namespace": "allcode",
+        "namespace": "ponte",
         "arguments": '{"city":"Istanbul"}',
     }
     return [

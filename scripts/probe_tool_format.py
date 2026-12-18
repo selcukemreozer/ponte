@@ -25,11 +25,11 @@ from typing import Any
 
 import httpx
 
-from allcode.auth.oauth import verify_openai_endpoints_or_raise
-from allcode.auth.token_store import CredentialStore
-from allcode.config import ConfigStore, resolve_model_name
-from allcode.providers._http import append_endpoint
-from allcode.translate import build_tools
+from ponte.auth.oauth import verify_openai_endpoints_or_raise
+from ponte.auth.token_store import CredentialStore
+from ponte.config import ConfigStore, resolve_model_name
+from ponte.providers._http import append_endpoint
+from ponte.translate import build_tools
 
 ANTHROPIC_TOOL = {
     "name": "get_weather",

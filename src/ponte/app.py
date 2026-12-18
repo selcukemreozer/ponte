@@ -20,19 +20,19 @@ from . import __version__
 from .auth.oauth import EndpointVerification, verify_openai_endpoints
 from .auth.token_store import CredentialStore
 from .config import AppConfig, ConfigStore
-from .errors import AllCodeError, ConfigError, OAuthError, ProviderError, TranslationError
+from .errors import ConfigError, OAuthError, PonteError, ProviderError, TranslationError
 from .gateway_token import get_or_create_gateway_token
 from .models import gateway_model_entries, model_list_payload
-from .paths import allcode_home
+from .paths import ponte_home
 from .providers.base import ModelInfo, ProviderAdapter, ProviderResult
 from .providers.deepseek import DeepSeekProvider
 from .providers.openai_oauth import OpenAIProvider
 from .routing import route_model
 
-logger = logging.getLogger("allcode.gateway")
+logger = logging.getLogger("ponte.gateway")
 
 
-class RequestFailure(AllCodeError):
+class RequestFailure(PonteError):
     def __init__(
         self, message: str, *, status_code: int = 400, error_type: str = "invalid_request_error"
     ):
@@ -85,7 +85,7 @@ class GatewayRuntime:
         verify_at_startup: bool | None = None,
     ):
         self.config_store = config_store or ConfigStore()
-        self.home = home or allcode_home()
+        self.home = home or ponte_home()
         self.credential_store = credential_store or CredentialStore()
         self.provider_factory = provider_factory
         self.verify_at_startup = verify_at_startup
@@ -215,7 +215,7 @@ def create_app(
         try:
             config = runtime.config()
         except ConfigError:
-            logger.exception("Invalid AllCode configuration at startup")
+            logger.exception("Invalid Ponte configuration at startup")
             config = None
         should_verify = runtime.verify_at_startup
         if should_verify is None and config is not None:
@@ -224,7 +224,7 @@ def create_app(
             await runtime.check_oauth_endpoints(config)
         yield
 
-    application = FastAPI(title="AllCode", version=__version__, lifespan=lifespan)
+    application = FastAPI(title="Ponte", version=__version__, lifespan=lifespan)
     application.state.runtime = runtime
 
     @application.exception_handler(RequestFailure)
@@ -261,7 +261,7 @@ def create_app(
         return _anthropic_error_response(
             500,
             "api_error",
-            "AllCode gateway'inde beklenmeyen bir hata oluştu. Ayrıntılar yerel günlükte.",
+            "Ponte gateway'inde beklenmeyen bir hata oluştu. Ayrıntılar yerel günlükte.",
             code="internal_error",
         )
 
@@ -279,7 +279,7 @@ def create_app(
             oauth_status = "mismatch"
         return {
             "status": "ok",
-            "service": "allcode",
+            "service": "ponte",
             "version": __version__,
             "default_provider": cfg.default_provider,
             "gateway_port": cfg.gateway.port,
@@ -298,7 +298,7 @@ def create_app(
         # gateway shares its child-only session token. It does not call any
         # upstream provider and is not part of the Anthropic Messages surface.
         authorize_request(request, runtime)
-        return JSONResponse({"ok": True, "service": "allcode"})
+        return JSONResponse({"ok": True, "service": "ponte"})
 
     @application.get("/v1/models")
     async def list_models(request: Request) -> JSONResponse:

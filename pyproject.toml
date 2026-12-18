@@ -3,13 +3,13 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "allcode"
+name = "ponte"
 version = "0.1.0"
 description = "Local Anthropic Messages gateway for ChatGPT OAuth and DeepSeek"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "AllCode contributors" }]
+authors = [{ name = "Ponte contributors" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
@@ -27,11 +27,11 @@ dev = [
 ]
 
 [project.scripts]
-gw = "allcode.cli:main"
+gw = "ponte.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["allcode*"]
+include = ["ponte*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

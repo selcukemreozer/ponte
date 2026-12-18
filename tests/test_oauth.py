@@ -16,11 +16,11 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from allcode.auth import oauth
-from allcode.auth.host_id import load_or_create_host_id
-from allcode.auth.token_store import CHATGPT_SCOPE, CredentialStore
-from allcode.config import parse_config
-from allcode.errors import OAuthError
+from ponte.auth import oauth
+from ponte.auth.host_id import load_or_create_host_id
+from ponte.auth.token_store import CHATGPT_SCOPE, CredentialStore
+from ponte.config import parse_config
+from ponte.errors import OAuthError
 
 
 class StaticJWKClient:
@@ -174,7 +174,7 @@ def test_full_login_flow_reuses_registration_and_host_id(
         )
         assert first.client_id == "oaiapp_first"
         assert auth_params[0]["client_id"] == "dynamic_agent_client"
-        assert auth_params[0]["agent_name_hint"] == "AllCode"
+        assert auth_params[0]["agent_name_hint"] == "Ponte"
         assert set(auth_params[0]["scope"].split()) >= {
             "offline_access",
             "resource.invoke",

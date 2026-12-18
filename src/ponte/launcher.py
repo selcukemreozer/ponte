@@ -16,7 +16,7 @@ import httpx
 from .config import AppConfig
 from .errors import ConfigError
 from .gateway_token import get_or_create_gateway_token
-from .paths import allcode_home
+from .paths import ponte_home
 from .security import atomic_write_text, ensure_private_dir
 
 
@@ -100,7 +100,7 @@ def gateway_health(base_url: str, *, timeout: float = 0.6) -> dict[str, Any] | N
         data = response.json()
     except ValueError:
         return None
-    if not isinstance(data, dict) or data.get("service") != "allcode":
+    if not isinstance(data, dict) or data.get("service") != "ponte":
         return None
     return data
 
@@ -132,9 +132,9 @@ def start_gateway_process(config_path: Path, home: Path) -> subprocess.Popen[byt
     ensure_private_dir(logs)
     log_path = logs / "gateway.log"
     env = os.environ.copy()
-    env["ALLCODE_CONFIG"] = str(config_path)
-    env["ALLCODE_HOME"] = str(home)
-    command = [sys.executable, "-m", "allcode", "serve"]
+    env["PONTE_CONFIG"] = str(config_path)
+    env["PONTE_HOME"] = str(home)
+    command = [sys.executable, "-m", "ponte", "serve"]
     with open(log_path, "ab", buffering=0) as log_file:
         kwargs: dict[str, Any] = {
             "stdin": subprocess.DEVNULL,
@@ -165,14 +165,14 @@ def ensure_gateway_running(
     token: str | None = None,
     startup_timeout: float = 15.0,
 ) -> str:
-    """Return the base URL after ensuring a working local AllCode gateway."""
+    """Return the base URL after ensuring a working local Ponte gateway."""
 
     base = gateway_base_url(config)
     if gateway_health(base) is not None:
         if token is not None and not gateway_accepts_token(base, token):
             raise GatewayLaunchError(
-                f"{base} üzerinde çalışan AllCode gateway'i bu oturumun token'ını kabul etmiyor. "
-                "Farklı ALLCODE_HOME veya ALLCODE_GATEWAY_TOKEN kullanıyorsanız portu değiştirin."
+                f"{base} üzerinde çalışan Ponte gateway'i bu oturumun token'ını kabul etmiyor. "
+                "Farklı PONTE_HOME veya PONTE_GATEWAY_TOKEN kullanıyorsanız portu değiştirin."
             )
         return base
     process = start_gateway_process(config_path, home)
@@ -189,12 +189,12 @@ def ensure_gateway_running(
             tail = _log_tail(log_path)
             detail = f"\nSon günlük satırları:\n{tail}" if tail else ""
             raise GatewayLaunchError(
-                f"AllCode gateway arka planda başlayamadı (çıkış kodu {process.returncode}). "
+                f"Ponte gateway arka planda başlayamadı (çıkış kodu {process.returncode}). "
                 f"Günlük: {log_path}{detail}"
             )
         time.sleep(0.15)
     raise GatewayLaunchError(
-        f"AllCode gateway {startup_timeout:.0f} saniye içinde hazır olmadı. Günlük: {log_path}"
+        f"Ponte gateway {startup_timeout:.0f} saniye içinde hazır olmadı. Günlük: {log_path}"
     )
 
 
@@ -217,7 +217,7 @@ def run_claude_subprocess(
     home: Path | None = None,
     startup_timeout: float = 15.0,
 ) -> int:
-    home = home or allcode_home()
+    home = home or ponte_home()
     token = token or get_or_create_gateway_token(config, home=home)
     ensure_gateway_running(
         config,

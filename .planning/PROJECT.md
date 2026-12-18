@@ -1,8 +1,8 @@
-# AllCode
+# Ponte
 
 ## What This Is
 
-AllCode, yerel ve tek kullanıcılı bir AI gateway'idir. Anthropic Messages API
+Ponte, yerel ve tek kullanıcılı bir AI gateway'idir. Anthropic Messages API
 isteklerini OpenAI Responses API'ye çevirerek "Sign in with ChatGPT" OAuth
 erişimini kullanır; ayrıca DeepSeek'in Anthropic uyumlu uç noktasına doğrudan
 geçiş yapabilir. Claude Code CLI ve Claude Desktop Third-Party Inference
@@ -45,7 +45,7 @@ sağlayıcıya giden güvenilir bir Anthropic Messages uyumluluk katmanı sunmak
 
 ## Context
 
-- Proje deposu: `~/Documents/GitHub/AllCode` (GitHub klasörü, uzak deposuz).
+- Proje deposu: `~/Documents/GitHub/ponte` (GitHub klasörü, uzak deposuz).
 - Başlangıç tarihi: 2026-12-18.
 - Python 3.11+ hedefi; geliştirme ortamındaki Python 3.14.
 - GSD v2.78.1 kullanılır; yol haritası beş dikey dilime ayrılmıştır.
@@ -76,7 +76,7 @@ sağlayıcıya giden güvenilir bir Anthropic Messages uyumluluk katmanı sunmak
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Paket adı `allcode`, komut `gw` | Depo adı AllCode; kısa komut günlük kullanımı kolaylaştırır | ✓ Good |
+| Paket adı `ponte`, komut `gw` | Depo adı Ponte; kısa komut günlük kullanımı kolaylaştırır | ✓ Good |
 | OpenAI function tool varsayılanı namespace | Resmi SIWC önizleme notu function tool'ların namespace içinde verilmesini söyler | — Pending (canlı probe) |
 | Claude uyumlu, sağlayıcı önekli keşif kimlikleri | Claude Code/Desktop model filtresi `claude`/`anthropic` arar | ✓ Good |
 | DeepSeek'de yerel Anthropic uç noktası passthrough | Çift çeviri yapmadan araç ve düşünme bloklarını korur | ✓ Good |

@@ -1,8 +1,8 @@
-# Roadmap: AllCode
+# Roadmap: Ponte
 
 ## Overview
 
-AllCode, önce güvenli OAuth ve yapılandırma temelini, ardından tool biçimi
+Ponte, önce güvenli OAuth ve yapılandırma temelini, ardından tool biçimi
 kanıtını ve OpenAI protokol çevirisini kurar. Sağlayıcı adaptörleri ve
 yönlendirme üstüne eklenir; son dilim Claude Desktop uyumluluğu, `gw`
 sarmalayıcısı, dokümantasyon ve uçtan uca doğrulamayı tamamlar.

@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from allcode.cli import _parse_wrapper_args
-from allcode.config import parse_config
-from allcode.launcher import build_child_environment
+from ponte.cli import _parse_wrapper_args
+from ponte.config import parse_config
+from ponte.launcher import build_child_environment
 
 
 def test_wrapper_environment_is_child_only_and_provider_scoped() -> None:
@@ -94,7 +94,7 @@ def test_probe_sse_and_followup_contract() -> None:
         "id": "fc_1",
         "call_id": "call_1",
         "name": "get_weather",
-        "namespace": "allcode",
+        "namespace": "ponte",
         "arguments": '{"city":"Istanbul"}',
     }
     raw = "".join(
@@ -163,8 +163,8 @@ def test_gw_wrapper_autostarts_real_gateway_and_keeps_sessions_isolated(tmp_path
     env = os.environ.copy()
     env.update(
         {
-            "ALLCODE_HOME": str(home),
-            "ALLCODE_CONFIG": str(config),
+            "PONTE_HOME": str(home),
+            "PONTE_CONFIG": str(config),
             "PATH": str(bin_dir) + os.pathsep + env.get("PATH", ""),
             "FAKE_CLAUDE_OUTPUT": str(output),
             "ANTHROPIC_API_KEY": "must-not-reach-child",
@@ -234,4 +234,4 @@ def test_console_help_and_version() -> None:
     version = subprocess.run(
         [str(gw), "--version"], capture_output=True, text=True, timeout=10, check=False
     )
-    assert version.returncode == 0 and version.stdout.strip().startswith("AllCode ")
+    assert version.returncode == 0 and version.stdout.strip().startswith("Ponte ")

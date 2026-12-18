@@ -9,15 +9,15 @@ from pathlib import Path
 import httpx
 import pytest
 
-from allcode.auth.token_store import (
+from ponte.auth.token_store import (
     CHATGPT_SCOPE,
     CredentialRecord,
     CredentialStore,
     format_timestamp,
     utcnow,
 )
-from allcode.config import parse_config
-from allcode.errors import OAuthNotLoggedIn, OAuthRefreshError, OAuthScopeError
+from ponte.config import parse_config
+from ponte.errors import OAuthNotLoggedIn, OAuthRefreshError, OAuthScopeError
 
 
 def make_record(

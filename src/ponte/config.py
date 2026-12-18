@@ -1,4 +1,4 @@
-"""TOML configuration for AllCode.
+"""TOML configuration for Ponte.
 
 Secrets are never baked into this module or the example file. The gateway token
 is generated in the private state directory; DeepSeek is read from an
@@ -77,7 +77,7 @@ class OpenAISettings:
     jwks_url: str = DEFAULT_OPENAI_JWKS_URL
     issuer: str = DEFAULT_OPENAI_ISSUER
     resource: str = DEFAULT_OPENAI_RESOURCE
-    client_name: str = "AllCode"
+    client_name: str = "Ponte"
     callback_port: int = 1455
     oauth_scopes: tuple[str, ...] = DEFAULT_SCOPES
     default_model: str = "gpt-6.2-sol"
@@ -86,7 +86,7 @@ class OpenAISettings:
         default_factory=lambda: default_provider_model_maps()["openai"]
     )
     tool_format: str = "namespace"
-    tool_namespace: str = "allcode"
+    tool_namespace: str = "ponte"
     timeout_seconds: float = 120.0
 
 
@@ -289,8 +289,8 @@ def _with_env(config: AppConfig) -> AppConfig:
         config = dataclasses.replace(
             config, deepseek=dataclasses.replace(config.deepseek, base_url=base_url.rstrip("/"))
         )
-    host = os.environ.get("ALLCODE_HOST")
-    port = os.environ.get("ALLCODE_PORT")
+    host = os.environ.get("PONTE_HOST")
+    port = os.environ.get("PONTE_PORT")
     if host or port:
         gateway = config.gateway
         if host:
@@ -299,9 +299,9 @@ def _with_env(config: AppConfig) -> AppConfig:
             try:
                 parsed = int(port)
             except ValueError as exc:
-                raise ConfigError("ALLCODE_PORT must be an integer") from exc
+                raise ConfigError("PONTE_PORT must be an integer") from exc
             if not 1 <= parsed <= 65535:
-                raise ConfigError("ALLCODE_PORT must be in [1, 65535]")
+                raise ConfigError("PONTE_PORT must be in [1, 65535]")
             gateway = dataclasses.replace(gateway, port=parsed)
         config = dataclasses.replace(config, gateway=gateway)
     return config
@@ -318,7 +318,7 @@ def read_config_file(path: Path) -> AppConfig:
 
 
 _DEFAULT_CONFIG_TEXT = """\
-# AllCode configuration (created automatically). See config.example.toml.
+# Ponte configuration (created automatically). See config.example.toml.
 default_provider = "deepseek"
 gateway_host = "127.0.0.1"
 gateway_port = 8787

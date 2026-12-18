@@ -1,15 +1,15 @@
 """Errors shared by the gateway, providers, and CLI."""
 
 
-class AllCodeError(Exception):
-    """Base class for expected AllCode failures."""
+class PonteError(Exception):
+    """Base class for expected Ponte failures."""
 
 
-class ConfigError(AllCodeError):
+class ConfigError(PonteError):
     """The local TOML configuration is missing, malformed, or invalid."""
 
 
-class OAuthError(AllCodeError):
+class OAuthError(PonteError):
     """An OAuth step failed."""
 
 
@@ -34,11 +34,11 @@ class OAuthConfigError(OAuthError):
     """Configured OAuth endpoints disagree with OpenAI's published metadata."""
 
 
-class CredentialStoreError(AllCodeError):
+class CredentialStoreError(PonteError):
     """A protected local credential file is invalid or unsafe."""
 
 
-class TranslationError(AllCodeError):
+class TranslationError(PonteError):
     """An Anthropic Messages request cannot be translated safely."""
 
     def __init__(self, message: str, *, param: str | None = None):
@@ -46,7 +46,7 @@ class TranslationError(AllCodeError):
         self.param = param
 
 
-class ProviderError(AllCodeError):
+class ProviderError(PonteError):
     """A provider returned an error that can be represented through Messages API."""
 
     def __init__(

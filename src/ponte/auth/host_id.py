@@ -8,7 +8,7 @@ from pathlib import Path
 
 from filelock import FileLock
 
-from ..paths import allcode_home
+from ..paths import ponte_home
 from ..security import atomic_write_json, ensure_private_dir
 
 
@@ -24,7 +24,7 @@ def _validate_host_id(value: str) -> str:
 
 
 def host_id_file(home: Path | None = None) -> Path:
-    return (home or allcode_home()) / "host-id.json"
+    return (home or ponte_home()) / "host-id.json"
 
 
 def load_or_create_host_id(home: Path | None = None) -> str:

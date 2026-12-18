@@ -2,7 +2,7 @@
 
 **Tarih:** 2026-12-18
 **Karar:** Ana OpenAI çevirmeni **namespace içinde function tool** biçimini
-kullanır (`allcode` varsayılan ad alanı). Top-level biçim yalnızca probe ve
+kullanır (`ponte` varsayılan ad alanı). Top-level biçim yalnızca probe ve
 tanı amaçlı desteklenir.
 
 ## Resmi doküman bulguları
@@ -20,8 +20,8 @@ namespace şeklini şöyle tanımlar:
 ```json
 {
   "type": "namespace",
-  "name": "allcode",
-  "description": "Client-side function tools provided by the AllCode gateway.",
+  "name": "ponte",
+  "description": "Client-side function tools provided by the Ponte gateway.",
   "tools": [
     {
       "type": "function",
@@ -53,7 +53,7 @@ Responses namespace function call örneği:
   "type": "function_call",
   "id": "fc_…",
   "call_id": "call_…",
-  "namespace": "allcode",
+  "namespace": "ponte",
   "name": "get_weather",
   "arguments": "{\"city\":\"Istanbul\"}"
 }
@@ -108,7 +108,7 @@ python scripts/probe_tool_format.py
 
 Script:
 
-1. kimlik bilgisini `~/.allcode/credentials.json` üzerinden yeniler (token
+1. kimlik bilgisini `~/.ponte/credentials.json` üzerinden yeniler (token
    dosyaya veya probe çıktısına yazılmaz);
 2. `top-level` ve `namespace` için aynı `get_weather(city)` aracını ayrı ayrı
    `POST /v1/responses` istekleriyle dener;

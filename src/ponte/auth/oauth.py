@@ -83,7 +83,7 @@ class LoopbackCallbackServer:
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
-            server_version = "AllCodeCallback/1.0"
+            server_version = "PonteCallback/1.0"
 
             def log_message(self, format: str, *args: Any) -> None:
                 # Query strings contain one-time codes and must never be logged.
@@ -109,12 +109,12 @@ class LoopbackCallbackServer:
                 outer._captured = result
                 failed = bool(result.error or not result.code)
                 if failed:
-                    title = "AllCode sign-in was not completed"
+                    title = "Ponte sign-in was not completed"
                     message = html.escape(
                         result.error_description or result.error or "No code returned."
                     )
                 else:
-                    title = "AllCode sign-in received"
+                    title = "Ponte sign-in received"
                     message = "You can close this window and return to the terminal."
                 body = (
                     "<!doctype html><html><head><meta charset='utf-8'>"

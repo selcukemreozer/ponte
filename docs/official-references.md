@@ -53,7 +53,7 @@ göndermez.
 
 Namespace function call'ları `namespace` alanı taşır. Function geri dönüşü
 `type: "function_call_output"`, `call_id` ve `output` içerir. Metin veya
-parçalı içerik dizisi kabul edilir; AllCode metin ve resim bloklarını destekler.
+parçalı içerik dizisi kabul edilir; Ponte metin ve resim bloklarını destekler.
 
 ## Claude Code gateway uyumluluğu
 
@@ -66,7 +66,7 @@ Bulgular:
 - `GET /v1/models?limit=1000` yanıtında `data[].id` ve isteğe bağlı
   `display_name`/`description` okunur.
 - Claude Code yalnızca kimliği `claude` veya `anthropic` **içeren** modelleri
-  keşif listesine ekler. Bu nedenle AllCode, sağlayıcı önekli ve Claude ailesi
+  keşif listesine ekler. Bu nedenle Ponte, sağlayıcı önekli ve Claude ailesi
   adı taşıyan tam yönlendirme kimlikleri döndürür; örneğin
   `deepseek/claude-sonnet-5-5` → `deepseek-flash`.
 - Keşif için `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` gerekir.
@@ -87,7 +87,7 @@ Bulgular:
   gösterir; `anthropic_family_tier`, `is_family_default`, `display_name` ve
   `description` isteğe bağlı alanlardır.
 - Desktop, loopback dışındaki adreslerde düz HTTP'yi kabul etmez; HTTPS
-  zorunludur. AllCode yalnızca loopback'te düz HTTP sunar.
+  zorunludur. Ponte yalnızca loopback'te düz HTTP sunar.
 - Gateway ayarları açılışta okunur; değişiklikten sonra uygulamayı tamamen
   yeniden başlatmak gerekir.
 
@@ -107,8 +107,8 @@ Bulgular:
 - `x-api-key` veya `Authorization: Bearer`; `anthropic-version` ve
   `anthropic-beta` bu API için genellikle yok sayılır.
 - Bu tarihteki belgeye göre `document` blokları user mesajında `text`/`file`
-  kaynağıyla desteklenir. Bu nedenle AllCode bunları silmez; desteklenmeyen
+  kaynağıyla desteklenir. Bu nedenle Ponte bunları silmez; desteklenmeyen
   `redacted_thinking`, `search_result`, MCP tool blokları vb. için açık 400
   hatası döndürür.
 - SSE normalde `message_start` ile başlar ve `message_stop` ile biter;
-  `[DONE]` gönderilmez. AllCode gelen SSE baytlarını değiştirmeden iletir.
+  `[DONE]` gönderilmez. Ponte gelen SSE baytlarını değiştirmeden iletir.

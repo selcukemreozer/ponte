@@ -1,5 +1,5 @@
-# AllCode local configuration — copy to config.toml or let `gw` create it at
-# ~/.allcode/config.toml. config.toml is ignored by Git.
+# Ponte local configuration — copy to config.toml or let `gw` create it at
+# ~/.ponte/config.toml. config.toml is ignored by Git.
 #
 # Change `default_provider` to "openai" after `gw login openai`, or use a
 # model prefix such as deepseek/ or openai/ to override it per request.
@@ -19,11 +19,11 @@ discovery_url = "https://auth.openai.com/.well-known/openid-configuration"
 jwks_url = "https://auth.openai.com/.well-known/jwks.json"
 issuer = "https://auth.openai.com"
 resource = "https://api.openai.com/v1"
-client_name = "AllCode"
+client_name = "Ponte"
 callback_port = 1455
 default_model = "gpt-6.2-sol"
 tool_format = "namespace"
-tool_namespace = "allcode"
+tool_namespace = "ponte"
 # Fallback catalog if the live account catalog cannot be fetched. The gateway
 # refreshes this from the account's GET /v1/models response when credentials exist.
 models = ["gpt-6.2-sol"]

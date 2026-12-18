@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from allcode.auth.host_id import load_or_create_host_id
-from allcode.config import ConfigStore, parse_config, resolve_model_name
-from allcode.errors import ConfigError
-from allcode.security import atomic_write_json
+from ponte.auth.host_id import load_or_create_host_id
+from ponte.config import ConfigStore, parse_config, resolve_model_name
+from ponte.errors import ConfigError
+from ponte.security import atomic_write_json
 
 
 def test_default_config_written_and_reloaded(tmp_path: Path) -> None:

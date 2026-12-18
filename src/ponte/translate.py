@@ -9,7 +9,7 @@ from typing import Any
 
 from .errors import TranslationError
 
-DEFAULT_TOOL_NAMESPACE = "allcode"
+DEFAULT_TOOL_NAMESPACE = "ponte"
 DEFAULT_TOOL_FORMAT = "namespace"
 _TOP_LEVEL_NAMES = {"top-level", "top_level", "top_level_function", "top-level-function"}
 REASONING_SIGNATURE_VERSION = 1
@@ -197,7 +197,7 @@ def build_tools(
     wrapper = {
         "type": "namespace",
         "name": namespace_name,
-        "description": "Client-side function tools provided by the AllCode gateway.",
+        "description": "Client-side function tools provided by the Ponte gateway.",
         "tools": functions,
     }
     return [wrapper], names, True

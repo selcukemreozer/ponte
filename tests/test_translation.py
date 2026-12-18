@@ -4,8 +4,8 @@ import copy
 
 import pytest
 
-from allcode.errors import TranslationError
-from allcode.translate import (
+from ponte.errors import TranslationError
+from ponte.translate import (
     DEFAULT_TOOL_NAMESPACE,
     build_responses_request,
     build_tools,

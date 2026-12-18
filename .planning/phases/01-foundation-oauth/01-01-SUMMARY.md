@@ -5,7 +5,7 @@
 
 ## Delivered
 
-- Python 3.11+ `allcode` paketi, `gw` konsol giriş noktası, MIT lisansı,
+- Python 3.11+ `ponte` paketi, `gw` konsol giriş noktası, MIT lisansı,
   `.gitignore` ve token içermeyen `config.example.toml`.
 - TOML yapılandırması, ortam geçersiz kılmaları ve mtime/boyut tabanlı
   yeniden yükleme.

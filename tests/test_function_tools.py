@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from allcode.streaming import AnthropicStreamTranslator, aggregate_events
-from allcode.translate import DEFAULT_TOOL_NAMESPACE, build_responses_request, build_tools
+from ponte.streaming import AnthropicStreamTranslator, aggregate_events
+from ponte.translate import DEFAULT_TOOL_NAMESPACE, build_responses_request, build_tools
 
 
 def weather_tool() -> dict:
@@ -156,7 +156,7 @@ def _translate(events: list[dict]) -> tuple[list[dict], dict]:
     translator = AnthropicStreamTranslator(
         requested_model="deepseek/claude-sonnet-5-5",
         original_tool_names={"get_weather"},
-        tool_namespace="allcode",
+        tool_namespace="ponte",
     )
     out: list[dict] = []
     for event in events:
@@ -217,8 +217,8 @@ def test_multi_step_tool_call_to_final_answer_contract() -> None:
 
 
 @pytest.mark.skipif(
-    not __import__("os").environ.get("ALLCODE_LIVE_PROBE"),
-    reason="live OAuth tool-format probes require `gw login openai` and ALLCODE_LIVE_PROBE=1",
+    not __import__("os").environ.get("PONTE_LIVE_PROBE"),
+    reason="live OAuth tool-format probes require `gw login openai` and PONTE_LIVE_PROBE=1",
 )
 def test_live_probe_is_opt_in() -> None:
     # The script is the authoritative live harness; see scripts/probe_tool_format.py.

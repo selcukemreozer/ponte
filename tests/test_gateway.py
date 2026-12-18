@@ -9,18 +9,18 @@ from typing import Any
 import httpx
 import pytest
 
-from allcode.app import GatewayRuntime, create_app
-from allcode.auth.token_store import (
+from ponte.app import GatewayRuntime, create_app
+from ponte.auth.token_store import (
     CHATGPT_SCOPE,
     CredentialRecord,
     CredentialStore,
     format_timestamp,
     utcnow,
 )
-from allcode.config import ConfigStore
-from allcode.errors import ProviderError
-from allcode.providers.base import ModelInfo, ProviderAdapter, ProviderResult
-from allcode.providers.openai_oauth import OpenAIProvider
+from ponte.config import ConfigStore
+from ponte.errors import ProviderError
+from ponte.providers.base import ModelInfo, ProviderAdapter, ProviderResult
+from ponte.providers.openai_oauth import OpenAIProvider
 
 
 class FakeProvider(ProviderAdapter):
@@ -349,7 +349,7 @@ async def test_real_openai_adapter_through_messages_surface(tmp_path: Path) -> N
         "id": "fc_int",
         "call_id": "call_int",
         "name": "get_weather",
-        "namespace": "allcode",
+        "namespace": "ponte",
         "arguments": '{"city":"Istanbul"}',
     }
     upstream_events = [
