@@ -90,6 +90,11 @@ ponte --version
 Her iki yöntem de `ponte` komutunu `~/.local/bin` altına bağlar; bu dizin
 `PATH` içinde olmalıdır.
 
+`ponte: command not found` alırsanız yeni bir terminal açın veya mevcut zsh
+oturumunda `rehash` çalıştırın. Hâlâ bulunamıyorsa `~/.local/bin` dizinini
+`PATH`'e ekleyin. Bu makinede ek olarak `~/.zshenv` içinde PATH tanımı ve
+`/opt/homebrew/bin/ponte` bağlantısı bulunur; `ponte` doğrudan çağrılabilir.
+
 İlk çalıştırmada kullanıcıya özel yapılandırma
 `~/.ponte/config.toml` konumunda oluşturulur. Örnek için
 [`config.example.toml`](config.example.toml) dosyasına bakın. Yapılandırma
