@@ -42,8 +42,7 @@ kullanabilir.
 - Çalışırken TOML yapılandırmasını yeniden okuyan sağlayıcı/model yönlendirmesi.
 - `ponte login openai`, `ponte serve`, `ponte token` ve `ponte [--openai|--deepseek]
   [claude args...]` komutları; isteğe bağlı otomatik gateway başlatma.
-- Warp Terminal'de sağlayıcı adını gösteren `Ponte` sekme başlığı ve ajan
-  eşlemesiyle Claude Code sekme logosu.
+- Warp Terminal'de ajan komut eşlemesiyle Claude Code sekme logosu.
 
 ## Doğrulama durumu
 
@@ -262,13 +261,8 @@ yeniden başlatın:
 cli_agent_toolbar_enabled_commands = { "^ponte(\\s|$)" = "Claude" }
 ```
 
-Sarmalayıcı ayrıca Warp oturumlarında OSC 2 ile `Ponte` adını ve sağlayıcı
-etiketini içeren bir sekme başlığı yazar. Başlığın Claude Code'un kendi
-başlığıyla ezilmemesi için yalnızca bu durumda, alt sürecin ortam kopyasına
-`CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1` eklenir. Bu davranış Warp dışında etkin
-değildir; çıktı bir terminale (TTY) bağlı değilse, örneğin
-`ponte --print ... | jq` hattında, kaçış dizisi yazılmaz ve ortam değişkeni
-eklenmez.
+Ponte sekme başlığına dokunmaz; başlığı Claude Code'a ve sizin verdiğiniz
+oturum adına bırakır.
 
 ## Claude Desktop: Third-Party Inference (Gateway)
 

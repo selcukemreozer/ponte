@@ -18,7 +18,6 @@ from .errors import ConfigError
 from .gateway_token import get_or_create_gateway_token
 from .paths import ponte_home
 from .security import atomic_write_text, ensure_private_dir
-from .warp import is_warp_terminal, ponte_tab_title, write_tab_title
 
 
 class GatewayLaunchError(RuntimeError):
@@ -239,10 +238,6 @@ def run_claude_subprocess(
     )
     env = build_child_environment(provider, config, token)
     binary = resolve_claude_binary()
-    if is_warp_terminal() and write_tab_title(ponte_tab_title(provider)):
-        # Warp tab titles come from OSC 2. Claude Code would otherwise replace
-        # our Ponte title with its own context-based title while it runs.
-        env["CLAUDE_CODE_DISABLE_TERMINAL_TITLE"] = "1"
     try:
         completed = subprocess.run([binary, *args], env=env, check=False)
     except FileNotFoundError as exc:

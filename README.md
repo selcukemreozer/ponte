@@ -43,8 +43,7 @@ local clients that speak the Anthropic Messages API can use the same endpoint.
 - `ponte login openai`, `ponte serve`, `ponte token`, and
   `ponte [--openai|--deepseek] [claude args...]` commands, with optional
   automatic gateway startup.
-- A `Ponte` tab title on Warp Terminal showing the provider, with the Claude
-  Code tab logo supplied by agent mapping.
+- Claude Code tab logo on Warp Terminal supplied by the agent command mapping.
 
 ## Verification status
 
@@ -261,13 +260,8 @@ Warp:
 cli_agent_toolbar_enabled_commands = { "^ponte(\\s|$)" = "Claude" }
 ```
 
-The wrapper also writes a tab title via OSC 2 in Warp sessions, using `Ponte`
-and the provider label. To keep Claude Code from overwriting that title with
-its own, `CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1` is added to the child process's
-environment copy only in this case. This behavior is not enabled outside Warp;
-if output is not attached to a terminal (TTY), for example in
-`ponte --print ... | jq`, no escape sequence is written and the environment
-variable is not added.
+Ponte does not touch the tab title: it leaves that to Claude Code and to any
+session name you assign yourself.
 
 ## Claude Desktop: Third-Party Inference (Gateway)
 
