@@ -123,6 +123,10 @@ def test_route_model_prefixes_and_default() -> None:
         route_model("deepseek/claude-gateway-deepseek-flash", config).upstream_model
         == "deepseek-flash"
     )
+    assert route_model("openai/claude-gateway-6.3-astra", config).upstream_model == "gpt-6.3-astra"
+    openai_config = parse_config({"default_provider": "openai"})
+    assert route_model("claude-gateway-6.3-astra", openai_config).upstream_model == "gpt-6.3-astra"
+    assert route_model("claude-gateway-flash", config).upstream_model == "deepseek-flash"
 
 
 def test_gateway_model_list_starts_with_discoverable_active_model() -> None:
@@ -136,29 +140,63 @@ def test_gateway_model_list_starts_with_discoverable_active_model() -> None:
     }
     entries = gateway_model_entries(config, native)
     ids = [entry["id"] for entry in entries]
-    assert ids[0] == "deepseek/claude-sonnet-5-5"
-    assert "openai/" in ids[0] or "deepseek/" in ids[0]
+    assert ids[0] == "claude-sonnet-5-5"
+    assert "/" not in ids[0]
     assert "claude" in ids[0]
     assert entries[0]["is_family_default"] is True
     assert "deepseek/deepseek-flash" in ids
     assert "deepseek/deepseek-v4-pro" in ids
     assert "openai/gpt-6.2-sol" in ids
     assert "openai/claude-opus-5-5" in ids
-    assert "openai/claude-gateway-gpt-6.2-sol" in ids
-    assert "deepseek/claude-gateway-deepseek-flash" in ids
-    wrapper = next(entry for entry in entries if entry["id"] == "openai/claude-gateway-gpt-6.2-sol")
+    assert "openai/claude-gateway-6.2-sol" in ids
+    assert "claude-gateway-flash" in ids
+    wrapper = next(entry for entry in entries if entry["id"] == "openai/claude-gateway-6.2-sol")
     assert wrapper["display_name"] == "OpenAI · GPT-6.2 Sol"
     assert wrapper["upstream_model"] == "gpt-6.2-sol"
     assert route_model(wrapper["id"], config).upstream_model == "gpt-6.2-sol"
+    assert route_model("claude-gateway-flash", config).upstream_model == "deepseek-flash"
     assert len(ids) == len(set(ids))
     assert entries[0]["upstream_model"] == route_model(ids[0], config).upstream_model
 
 
 def test_gateway_model_list_puts_default_provider_first() -> None:
     config = parse_config({"default_provider": "openai"})
-    entries = gateway_model_entries(config, {"openai": [], "deepseek": []})
-    assert entries[0]["id"] == "openai/claude-sonnet-5-5"
+    entries = gateway_model_entries(
+        config, {"openai": [ModelInfo("gpt-6.3-astra", "GPT-6.3-Astra")], "deepseek": []}
+    )
+    assert entries[0]["id"] == "claude-sonnet-5-5"
     assert entries[0]["provider"] == "openai"
+    ids = [entry["id"] for entry in entries]
+    assert "openai/claude-opus-5-5" not in ids
+    assert "deepseek/claude-opus-5-5" in ids
+    assert "claude-gateway-6.3-astra" in ids
+    assert "openai/claude-gateway-6.3-astra" not in ids
+    wrapper = next(entry for entry in entries if entry["id"] == "claude-gateway-6.3-astra")
+    assert wrapper["upstream_model"] == "gpt-6.3-astra"
+    assert route_model(wrapper["id"], config).upstream_model == "gpt-6.3-astra"
+
+
+def test_desktop_discovery_ids_avoid_other_vendor_names() -> None:
+    config = parse_config({"default_provider": "openai"})
+    entries = gateway_model_entries(
+        config,
+        {
+            "openai": [
+                ModelInfo("gpt-6.3-astra", "GPT-6.3-Astra"),
+                ModelInfo("gpt-6.2-sol", "GPT-6.2-Sol"),
+            ],
+            "deepseek": [ModelInfo("deepseek-flash", "DeepSeek Flash")],
+        },
+    )
+    # Desktop's recognizer rejects any ID containing another vendor's name.
+    desktop_ids = [entry["id"] for entry in entries if "/" not in entry["id"]]
+    assert desktop_ids[0] == "claude-sonnet-5-5"
+    assert "claude-gateway-6.3-astra" in desktop_ids
+    for model_id in desktop_ids:
+        lowered = model_id.lower()
+        assert "claude" in lowered or "anthropic" in lowered
+        for vendor in ("openai", "deepseek", "gpt"):
+            assert vendor not in lowered
 
 
 def test_deepseek_url_normalization() -> None:

@@ -39,10 +39,10 @@ def test_wrapper_environment_is_child_only_and_provider_scoped() -> None:
     assert deep["ANTHROPIC_BASE_URL"] == "http://127.0.0.1:8787"
     assert deep["ANTHROPIC_AUTH_TOKEN"] == "ponte-token"
     assert deep["CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"] == "1"
-    assert deep["ANTHROPIC_MODEL"] == "deepseek/claude-sonnet-5-5"
-    assert deep["ANTHROPIC_DEFAULT_OPUS_MODEL"] == "deepseek/claude-opus-5-5"
-    assert deep["ANTHROPIC_DEFAULT_SONNET_MODEL"] == "deepseek/claude-sonnet-5-5"
-    assert deep["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == "deepseek/claude-haiku-5-5"
+    assert deep["ANTHROPIC_MODEL"] == "claude-sonnet-5-5"
+    assert deep["ANTHROPIC_DEFAULT_OPUS_MODEL"] == "claude-opus-5-5"
+    assert deep["ANTHROPIC_DEFAULT_SONNET_MODEL"] == "claude-sonnet-5-5"
+    assert deep["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == "claude-haiku-5-5"
 
     openai = build_child_environment("openai", config, "ponte-token", base_environment=base)
     for key in (
@@ -54,8 +54,19 @@ def test_wrapper_environment_is_child_only_and_provider_scoped() -> None:
         "ANTHROPIC_SMALL_FAST_MODEL",
     ):
         assert openai[key].startswith("openai/")
-        assert deep[key].startswith("deepseek/")
+        assert deep[key].startswith("claude-")
         assert openai[key] != deep[key]
+
+
+def test_default_provider_gets_desktop_safe_unprefixed_model_ids() -> None:
+    config = parse_config({"default_provider": "openai"})
+    env = build_child_environment("openai", config, "ponte-token")
+    assert env["ANTHROPIC_MODEL"] == "claude-sonnet-5-5"
+    assert env["ANTHROPIC_DEFAULT_OPUS_MODEL"] == "claude-opus-5-5"
+    assert env["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == "claude-haiku-5-5"
+    assert env["ANTHROPIC_DEFAULT_FABLE_MODEL"] == "claude-opus-5-5"
+    deepseek = build_child_environment("deepseek", config, "ponte-token")
+    assert deepseek["ANTHROPIC_MODEL"] == "deepseek/claude-sonnet-5-5"
 
 
 def test_wrapper_argument_parser_rejects_conflicting_providers() -> None:
@@ -192,7 +203,7 @@ def test_ponte_wrapper_autostarts_real_gateway_and_keeps_sessions_isolated(tmp_p
         assert first_data["env"]["ANTHROPIC_BASE_URL"] == f"http://127.0.0.1:{port}"
         assert first_data["env"]["ANTHROPIC_AUTH_TOKEN"] == token
         assert first_data["env"]["CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"] == "1"
-        assert first_data["env"]["ANTHROPIC_MODEL"] == "deepseek/claude-sonnet-5-5"
+        assert first_data["env"]["ANTHROPIC_MODEL"] == "claude-sonnet-5-5"
         assert first_data["env"]["ANTHROPIC_API_KEY"] is None
         assert first_data["env"]["CLAUDE_CODE_USE_BEDROCK"] is None
         pid = int(pid_file.read_text())

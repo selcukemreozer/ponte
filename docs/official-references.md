@@ -72,9 +72,9 @@ Bulgular:
 - `GET /v1/models?limit=1000` yanıtında `data[].id` ve isteğe bağlı
   `display_name`/`description` okunur.
 - Claude Code yalnızca kimliği `claude` veya `anthropic` **içeren** modelleri
-  keşif listesine ekler. Bu nedenle Ponte, sağlayıcı önekli ve Claude ailesi
-  adı taşıyan tam yönlendirme kimlikleri döndürür; örneğin
-  `deepseek/claude-sonnet-5-5` → `deepseek-flash`.
+  keşif listesine ekler. Ponte bu nedenle varsayılan sağlayıcı için öneksiz
+  Claude ailesi kimlikleri (`claude-sonnet-5-5`), diğer sağlayıcı için önekli
+  kimliği (`deepseek/claude-sonnet-5-5`) döndürür.
 - Keşif için `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1` gerekir.
 - Gateway, streaming yanıtta `message_start` ... `message_stop` tam olay
   dizisini göndermelidir.
@@ -92,6 +92,10 @@ Bulgular:
 - `GET /v1/models` keşfi kimliği tanınabilir Claude modeli olan girdileri
   gösterir; `anthropic_family_tier`, `is_family_default`, `display_name` ve
   `description` isteğe bağlı alanlardır.
+- Desktop, keşfedilen kimlikte `openai`, `deepseek`, `gpt` gibi başka bir
+  sağlayıcının adı geçmesini de reddeder. Bu yüzden varsayılan sağlayıcının
+  native modelleri öneksiz `claude-gateway-...` alias'larıyla sunulur
+  (`claude-gateway-6.3-astra` → `gpt-6.3-astra`).
 - Desktop, loopback dışındaki adreslerde düz HTTP'yi kabul etmez; HTTPS
   zorunludur. Ponte yalnızca loopback'te düz HTTP sunar.
 - Gateway ayarları açılışta okunur; değişiklikten sonra uygulamayı tamamen

@@ -398,12 +398,19 @@ def resolve_model_name(model: str, provider: str, config: AppConfig) -> str:
     for pattern, target in mapping.items():
         if fnmatch.fnmatchcase(lowered, pattern.lower()):
             return target
-    # Claude Code's model picker ignores IDs that contain neither "claude" nor
-    # "anthropic". gateway_model_entries therefore adds this prefixed alias for
-    # native provider models; unwrap it back to the real upstream model ID.
+    # Discovery aliases for native provider models use the reserved
+    # ``claude-gateway-`` prefix. They are shown unprefixed for the default
+    # provider so Claude Desktop accepts them, and prefixed for other providers.
+    # Unwrap the alias back to the real upstream model ID. OpenAI's ``gpt-`` and
+    # DeepSeek's ``deepseek-`` marker are not included in the discovery alias:
+    # Claude Desktop rejects model IDs that contain another vendor's name.
     if lowered.startswith(NATIVE_DISCOVERY_PREFIX):
         native_model = model[len(NATIVE_DISCOVERY_PREFIX) :]
         if native_model:
+            if provider == "openai" and not native_model.lower().startswith("gpt-"):
+                native_model = f"gpt-{native_model}"
+            if provider == "deepseek" and not native_model.lower().startswith("deepseek-"):
+                native_model = f"deepseek-{native_model}"
             return native_model
     if provider == "deepseek":
         if model in config.deepseek.models or model.startswith("deepseek-"):

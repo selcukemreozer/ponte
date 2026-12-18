@@ -29,6 +29,41 @@ def _discoverable_native_display(provider: str, info: ModelInfo) -> str:
     return f"{label} · {info.display_name}"
 
 
+def _native_discovery_suffix(provider: str, native_model: str) -> str | None:
+    """Return the vendor-free suffix used by a native-model discovery alias."""
+
+    vendor_prefix = {"openai": "gpt-", "deepseek": "deepseek-"}.get(provider)
+    if vendor_prefix and native_model.startswith(vendor_prefix):
+        suffix = native_model[len(vendor_prefix) :]
+        if suffix:
+            return suffix
+    return None
+
+
+def _alias_entry(
+    provider: str,
+    model_id: str,
+    alias: str,
+    config: AppConfig,
+    *,
+    family_default: bool = False,
+) -> dict:
+    tier = _tier(alias)
+    upstream = resolve_model_name(alias, provider, config)
+    entry: dict = {
+        "id": model_id,
+        "display_name": f"{_provider_label(provider)} {upstream} ({tier.title() if tier else 'Claude'} alias)",
+        "description": f"Claude-compatible alias for {provider}/{upstream}.",
+        "provider": provider,
+        "upstream_model": upstream,
+        "type": "model",
+    }
+    if tier:
+        entry["anthropic_family_tier"] = tier
+        entry["is_family_default"] = family_default
+    return entry
+
+
 def _provider_models(
     config: AppConfig, native: Mapping[str, Sequence[ModelInfo]]
 ) -> dict[str, list[ModelInfo]]:
@@ -41,13 +76,12 @@ def gateway_model_entries(
 ) -> list[dict]:
     """Build a discovery list with the active default provider first.
 
-    The first entries are full provider-prefixed IDs that contain a Claude
-    family name. Claude Code keeps only IDs containing ``claude``/``anthropic``
-    and Claude Desktop shows only recognizably Claude IDs. Each alias routes to
-    the provider model selected by the configured ``model_map``. Native
-    provider IDs remain in the list too, so callers can target them explicitly.
-    Native IDs lacking ``claude``/``anthropic`` also get a discoverable
-    ``claude-gateway-...`` alias, which the resolver unwraps before upstream.
+    Claude Code keeps IDs containing ``claude``/``anthropic``. Claude Desktop
+    additionally rejects any ID containing another vendor's name (for example
+    ``openai``, ``deepseek``, or ``gpt``). The default provider therefore gets
+    unprefixed Claude family aliases and unprefixed, vendor-free
+    ``claude-gateway-...`` aliases for its native models. Other providers keep
+    explicitly prefixed IDs for per-session routing.
     """
 
     order = [config.default_provider] + [
@@ -55,6 +89,24 @@ def gateway_model_entries(
     ]
     out: list[dict] = []
     seen: set[str] = set()
+
+    # Claude Desktop only discovers "recognizably Claude" IDs: the ID may not
+    # contain another provider's name. Offer the default provider's aliases
+    # unprefixed, ahead of the explicitly prefixed entries for other providers.
+    for alias in config.gateway.claude_model_aliases:
+        if alias in seen:
+            continue
+        seen.add(alias)
+        out.append(
+            _alias_entry(
+                config.default_provider,
+                alias,
+                alias,
+                config,
+                family_default=_tier(alias) == "sonnet",
+            )
+        )
+
     for provider in order:
         models = _provider_models(config, native).get(provider, [])
         if not models and provider == "openai":
@@ -62,26 +114,13 @@ def gateway_model_entries(
         if not models and provider == "deepseek":
             models = [ModelInfo(model, model) for model in config.deepseek.models]
         for alias in config.gateway.claude_model_aliases:
+            if provider == config.default_provider:
+                continue  # unprefixed entry added above for Claude Desktop
             model_id = f"{provider}/{alias}"
             if model_id in seen:
                 continue
             seen.add(model_id)
-            tier = _tier(alias)
-            upstream = resolve_model_name(alias, provider, config)
-            entry: dict = {
-                "id": model_id,
-                "display_name": f"{_provider_label(provider)} {upstream} ({tier.title() if tier else 'Claude'} alias)",
-                "description": f"Claude-compatible alias for {provider}/{upstream}.",
-                "provider": provider,
-                "upstream_model": upstream,
-                "type": "model",
-            }
-            if tier:
-                entry["anthropic_family_tier"] = tier
-                entry["is_family_default"] = (
-                    provider == config.default_provider and tier == "sonnet"
-                )
-            out.append(entry)
+            out.append(_alias_entry(provider, model_id, alias, config))
         for info in models:
             model_id = f"{provider}/{info.id}"
             if model_id in seen:
@@ -102,7 +141,12 @@ def gateway_model_entries(
             model_id = f"{provider}/{info.id}"
             if "claude" in model_id.lower() or "anthropic" in model_id.lower():
                 continue
-            discovery_id = f"{provider}/{NATIVE_DISCOVERY_PREFIX}{info.id}"
+            suffix = _native_discovery_suffix(provider, info.id)
+            if suffix is None:
+                continue
+            discovery_id = f"{NATIVE_DISCOVERY_PREFIX}{suffix}"
+            if provider != config.default_provider:
+                discovery_id = f"{provider}/{discovery_id}"
             if discovery_id in seen:
                 continue
             seen.add(discovery_id)
@@ -111,7 +155,7 @@ def gateway_model_entries(
                 {
                     "id": discovery_id,
                     "display_name": _discoverable_native_display(provider, info),
-                    "description": f"{description} Claude Code discovery alias.",
+                    "description": f"{description} Claude discovery alias.",
                     "provider": provider,
                     "upstream_model": info.id,
                     "type": "model",

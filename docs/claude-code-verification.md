@@ -6,6 +6,11 @@
 **Gateway:** `http://127.0.0.1:8787`
 **Durum:** İki gerçek Claude Code çağrısı da başarılı.
 
+> Not: Bu rapor 2026-12-18'deki doğrulamayı tarihsel olarak kaydeder. Claude
+> Desktop'ın model keşfi süzgeci nedeniyle 2026-12-19'da varsayılan
+> sağlayıcının keşif kimlikleri öneksiz hale getirildi; güncel kimlikler
+> README'deki “Model keşfi ve Test connection” bölümündedir.
+
 ## 1. Basit metin testi
 
 Komut, geçici bir çalışma klasöründen Ponte sarmalayıcısıyla çalıştırıldı:

@@ -39,13 +39,18 @@ def _alias_for_tier(config: AppConfig, tier: str) -> str:
 
 
 def provider_model_environment(config: AppConfig, provider: str) -> dict[str, str]:
-    """Return prefixed, Claude-recognizable model IDs for one child session."""
+    """Return Claude-recognizable model IDs for one child session.
+
+    The default provider uses the unprefixed IDs shown in Claude Desktop's
+    discovery list; another provider gets an explicit routing prefix.
+    """
 
     if provider not in {"openai", "deepseek"}:
         raise ConfigError(f"Unknown provider: {provider}")
-    sonnet = f"{provider}/{_alias_for_tier(config, 'sonnet')}"
-    opus = f"{provider}/{_alias_for_tier(config, 'opus')}"
-    haiku = f"{provider}/{_alias_for_tier(config, 'haiku')}"
+    prefix = "" if provider == config.default_provider else f"{provider}/"
+    sonnet = f"{prefix}{_alias_for_tier(config, 'sonnet')}"
+    opus = f"{prefix}{_alias_for_tier(config, 'opus')}"
+    haiku = f"{prefix}{_alias_for_tier(config, 'haiku')}"
     return {
         "ANTHROPIC_MODEL": sonnet,
         "ANTHROPIC_DEFAULT_SONNET_MODEL": sonnet,

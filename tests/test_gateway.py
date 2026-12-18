@@ -137,7 +137,9 @@ async def test_models_order_and_both_providers_present(tmp_path: Path) -> None:
         response = await client.get("/v1/models", headers={"x-api-key": token})
     assert response.status_code == 200
     data = response.json()["data"]
-    assert data[0]["id"] == "deepseek/claude-sonnet-5-5"
+    assert data[0]["id"] == "claude-sonnet-5-5"
+    assert data[0]["provider"] == "deepseek"
+    assert "/" not in data[0]["id"]
     assert data[0]["type"] == "model"
     assert data[0]["anthropic_family_tier"] == "sonnet"
     ids = [row["id"] for row in data]

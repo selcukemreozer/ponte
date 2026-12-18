@@ -220,7 +220,7 @@ Sarmalayıcı yalnızca alt sürecin ortam kopyasına şunları ekler:
 - `ANTHROPIC_BASE_URL=http://127.0.0.1:<port>`;
 - `ANTHROPIC_AUTH_TOKEN=<yerel-gateway-token>`;
 - `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1`;
-- seçilen sağlayıcıya önekli `ANTHROPIC_MODEL`,
+- seçilen sağlayıcıya yönlendirilen `ANTHROPIC_MODEL`,
   `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`,
   `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `ANTHROPIC_DEFAULT_FABLE_MODEL` ve eski
   sürümler için `ANTHROPIC_SMALL_FAST_MODEL`. Fable girişi de seçilen
@@ -228,8 +228,9 @@ Sarmalayıcı yalnızca alt sürecin ortam kopyasına şunları ekler:
   seçimi varsayılan sağlayıcıya kaymaz.
 
 Bu nedenle farklı terminallerde `ponte --openai` ve `ponte --deepseek` oturumları
-birbirinin ortamını değiştirmez; her çocuk süreç kendi `openai/...` veya
-`deepseek/...` model önekini taşır. Varsa `ANTHROPIC_API_KEY`,
+birbirinin ortamını değiştirmez. Her çocuk süreç kendi sağlayıcısına yönlendirilen
+model kimliğini taşır: varsayılan sağlayıcı için öneksiz `claude-...`, diğer
+sağlayıcı için `openai/...` veya `deepseek/...` öneki. Varsa `ANTHROPIC_API_KEY`,
 `CLAUDE_CODE_OAUTH_TOKEN` ve doğrudan bulut sağlayıcı anahtarları yalnızca
 çocuk ortamından çıkarılır. Orijinal
 `claude` binary'si bulunur ve `subprocess` ile değiştirilmeden çalıştırılır;
@@ -266,33 +267,46 @@ buldurucu ters vekil gerekir; bu destek bu projenin kapsamında değildir.
 Claude Code ve Claude Desktop model listesinin ilk sırasını test bağlantısı
 ve/veya model seçici için kullanabilir. `GET /v1/models` yanıtının başına
 varsayılan sağlayıcının Claude tarafından tanınabilen **tam** gateway kimliği
-konur:
+konur. Varsayılan sağlayıcı için aile alias'ları öneksizdir:
 
-- Varsayılan `deepseek` için ilk kayıt `deepseek/claude-sonnet-5-5` olur ve
+- Varsayılan `deepseek` için ilk kayıt `claude-sonnet-5-5` olur ve
   `deepseek-flash` modeline eşlenir.
-- Varsayılan `openai` için ilk kayıt `openai/claude-sonnet-5-5` olur ve
+- Varsayılan `openai` için ilk kayıt yine `claude-sonnet-5-5` olur ve
   OpenAI model eşlemesindeki `claude-sonnet*` hedefine gider.
-- Aynı listede `deepseek/deepseek-flash`, `deepseek/deepseek-v4-pro` ve
-  OpenAI'nin hesap kataloğundan gelen önekli modeller de bulunur.
-- Claude Code'un `claude`/`anthropic` filtresine takılan native modeller için
-  gateway ayrıca `claude-gateway-` önekli keşif alias'ları üretir. Örneğin
-  `openai/claude-gateway-gpt-6.3-astra` → `gpt-6.3-astra` ve
-  `deepseek/claude-gateway-deepseek-flash` → `deepseek-flash`. Model seçicide
-  bunlar `OpenAI · GPT-6.3-Astra` gibi görünür. Native
-  `openai/gpt-6.3-astra` kimliği de API yanıtında kalır; doğrudan
-  `--model openai/gpt-6.3-astra` ile kullanılabilir.
+- Varsayılan olmayan sağlayıcının Claude alias'ları `openai/claude-opus-5-5`
+  veya `deepseek/claude-sonnet-5-5` gibi önekli kalır. Ham provider modelleri
+  (`openai/gpt-6.3-astra`, `deepseek/deepseek-flash`) da API yanıtında bulunur.
 
-Claude istemcileri yalnızca kimliğinde `claude` veya `anthropic` geçen
-modelleri keşif listesinde gösterdiğinden bu Claude uyumlu yönlendirme
-kimlikleri gereklidir. Liste boşsa veya istemci `/v1/models` çağırmazsa
+Claude Code, keşif listesinde yalnızca `claude` veya `anthropic` içeren
+kimlikleri gösterir. Claude Desktop ise bundan daha katıdır: kimliğinde başka
+bir sağlayıcının adı (`openai`, `deepseek`, `gpt`) geçen modelleri de eler.
+Bu yüzden varsayılan sağlayıcının native modelleri, sağlayıcı adı içermeyen
+öneksiz `claude-gateway-...` keşif alias'larıyla sunulur:
+
+- Varsayılan `openai` için `claude-gateway-6.3-astra` → `gpt-6.3-astra`,
+  `claude-gateway-6.2-sol` → `gpt-6.2-sol`. Model seçicide
+  `OpenAI · GPT-6.3-Astra` gibi görünürler.
+- Varsayılan `deepseek` için `claude-gateway-flash` → `deepseek-flash`,
+  `claude-gateway-v4-pro` → `deepseek-v4-pro`.
+- Varsayılan olmayan sağlayıcıda aynı keşif alias'ları
+  `openai/claude-gateway-6.3-astra` veya `deepseek/claude-gateway-flash`
+  biçiminde önekli listelenir.
+
+Native `openai/gpt-6.3-astra` veya `deepseek/deepseek-flash` kimliği API
+yanıtından silinmez; doğrudan `--model` ile kullanılabilir. Bunlar Claude
+Desktop'un otomatik keşif süzgecine takıldığı için Desktop seçicide görünmez.
+
+Claude uyumlu yönlendirme kimlikleri bu istemci süzgeçlerini aşmak için
+gereklidir. Liste boşsa veya istemci `/v1/models` çağırmazsa
 öneksiz Claude aile adları `model_map` üzerinden varsayılan sağlayıcının
 modeline düşer; `default_provider` ve eşlemeler `config.toml` içinde tanımlıdır.
 İlk modelin çalışması için seçili sağlayıcının kimlik bilgisinin yapılandırılmış
 olması gerekir; örneğin DeepSeek için `DEEPSEEK_API_KEY`, OpenAI için
 `ponte login openai`.
 
-Model keşfi Claude Code açılışında yapılır; yeni listeyi görmek için Claude
-Code oturumunu kapatıp yeniden açın. OpenAI hesap kataloğu gateway tarafında
+Model keşfi Claude Code ve Claude Desktop açılışında yapılır; yeni listeyi
+görmek için Claude Code oturumunu veya Desktop uygulamasını kapatıp yeniden
+açın. OpenAI hesap kataloğu gateway tarafında
 5 dakikaya kadar önbelleklenir; yeni bir model ilk anda görünmezse bu süreyi
 bekleyin veya gateway'i yeniden başlatın.
 
@@ -347,7 +361,7 @@ varsayılan namespace olarak kaldı. Ayrıntılar için
 | Uç nokta | Amaç |
 |----------|------|
 | `POST /v1/messages` | Anthropic Messages; `stream: true` ile SSE, değilse JSON |
-| `GET /v1/models` | Sağlayıcı önekli modeller; Claude keşfiyle uyumlu sıralama |
+| `GET /v1/models` | Varsayılan sağlayıcı için öneksiz Claude keşif kimlikleri; diğerleri önekli |
 | `GET /v1/auth-check` | `ponte` sarmalayıcısının hızlı token doğrulaması |
 | `GET /healthz` | Kimlik gerektirmeyen sağlık ve OAuth doğrulama durumu |
 | `GET`/`HEAD /api/hello` | Claude Code isteğe bağlı bağlantı ısıtma probe'u |
