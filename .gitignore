@@ -1,0 +1,35 @@
+# Local configuration and credentials
+.env
+.env.*
+config.toml
+config.local.toml
+*.local.toml
+.allcode/
+probe-results/
+credentials.json
+host-id.json
+openai-registration.json
+gateway-token
+gateway.pid
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.venv/
+venv/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+
+# Claude's original binary is never part of this repository
+claude

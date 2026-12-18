@@ -1,0 +1,54 @@
+# AllCode local configuration — copy to config.toml or let `gw` create it at
+# ~/.allcode/config.toml. config.toml is ignored by Git.
+#
+# Change `default_provider` to "openai" after `gw login openai`, or use a
+# model prefix such as deepseek/ or openai/ to override it per request.
+
+default_provider = "deepseek"
+gateway_host = "127.0.0.1"
+gateway_port = 8787
+
+# OAuth endpoint values were verified against OpenAI's OIDC discovery document:
+# https://auth.openai.com/.well-known/openid-configuration
+[providers.openai]
+base_url = "https://api.openai.com/v1"
+authorize_url = "https://auth.openai.com/api/accounts/authorize"
+token_url = "https://auth.openai.com/api/accounts/oauth/token"
+revocation_url = "https://auth.openai.com/api/accounts/oauth/revoke"
+discovery_url = "https://auth.openai.com/.well-known/openid-configuration"
+jwks_url = "https://auth.openai.com/.well-known/jwks.json"
+issuer = "https://auth.openai.com"
+resource = "https://api.openai.com/v1"
+client_name = "AllCode"
+callback_port = 1455
+default_model = "gpt-6.2-sol"
+tool_format = "namespace"
+tool_namespace = "allcode"
+# Fallback catalog if the live account catalog cannot be fetched. The gateway
+# refreshes this from the account's GET /v1/models response when credentials exist.
+models = ["gpt-6.2-sol"]
+
+[providers.openai.model_map]
+"claude-opus*" = "gpt-6.2-sol"
+"claude-sonnet*" = "gpt-6.2-sol"
+"claude-haiku*" = "gpt-6.2-sol"
+
+[providers.deepseek]
+base_url = "https://api.deepseek.com/anthropic"
+api_key_env = "DEEPSEEK_API_KEY"
+default_model = "deepseek-flash"
+models = ["deepseek-flash", "deepseek-v4-pro"]
+
+[providers.deepseek.model_map]
+"claude-opus*" = "deepseek-v4-pro"
+"claude-sonnet*" = "deepseek-flash"
+"claude-haiku*" = "deepseek-flash"
+
+# Claude Code keeps discovered model IDs containing claude/anthropic; Claude
+# Desktop shows recognizably Claude IDs. These full gateway IDs stay discoverable
+# and resolve to the selected provider's model through the map above.
+claude_model_aliases = [
+  "claude-sonnet-5-5",
+  "claude-opus-5-5",
+  "claude-haiku-5-5",
+]

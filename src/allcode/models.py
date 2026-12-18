@@ -1,0 +1,94 @@
+"""Gateway model discovery with Claude-compatible routing aliases."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+
+from .config import AppConfig, resolve_model_name
+from .providers.base import ModelInfo
+
+
+def _tier(alias: str) -> str | None:
+    lowered = alias.lower()
+    for tier in ("opus", "sonnet", "haiku"):
+        if tier in lowered:
+            return tier
+    return None
+
+
+def _provider_models(
+    config: AppConfig, native: Mapping[str, Sequence[ModelInfo]]
+) -> dict[str, list[ModelInfo]]:
+    return {provider: list(items) for provider, items in native.items()}
+
+
+def gateway_model_entries(
+    config: AppConfig,
+    native: Mapping[str, Sequence[ModelInfo]],
+) -> list[dict]:
+    """Build a discovery list with the active default provider first.
+
+    The first entries are full provider-prefixed IDs that contain a Claude
+    family name. Claude Code keeps only IDs containing ``claude``/``anthropic``
+    and Claude Desktop shows only recognizably Claude IDs. Each alias routes to
+    the provider model selected by the configured ``model_map``. Native
+    provider IDs remain in the list too, so callers can target them explicitly.
+    """
+
+    order = [config.default_provider] + [
+        name for name in ("openai", "deepseek") if name != config.default_provider
+    ]
+    out: list[dict] = []
+    seen: set[str] = set()
+    for provider in order:
+        models = _provider_models(config, native).get(provider, [])
+        if not models and provider == "openai":
+            models = [ModelInfo(model, model) for model in config.openai.models]
+        if not models and provider == "deepseek":
+            models = [ModelInfo(model, model) for model in config.deepseek.models]
+        for alias in config.gateway.claude_model_aliases:
+            model_id = f"{provider}/{alias}"
+            if model_id in seen:
+                continue
+            seen.add(model_id)
+            tier = _tier(alias)
+            upstream = resolve_model_name(alias, provider, config)
+            entry: dict = {
+                "id": model_id,
+                "display_name": f"{provider.title()} {upstream} ({tier.title() if tier else 'Claude'} alias)",
+                "description": f"Claude-compatible alias for {provider}/{upstream}.",
+                "provider": provider,
+                "upstream_model": upstream,
+                "type": "model",
+            }
+            if tier:
+                entry["anthropic_family_tier"] = tier
+                entry["is_family_default"] = (
+                    provider == config.default_provider and tier == "sonnet"
+                )
+            out.append(entry)
+        for info in models:
+            model_id = f"{provider}/{info.id}"
+            if model_id in seen:
+                continue
+            seen.add(model_id)
+            out.append(
+                {
+                    "id": model_id,
+                    "display_name": info.display_name,
+                    "description": info.description or f"{provider.title()} model {info.id}",
+                    "provider": provider,
+                    "upstream_model": info.id,
+                    "type": "model",
+                }
+            )
+    return out
+
+
+def model_list_payload(entries: Sequence[dict]) -> dict:
+    return {
+        "data": list(entries),
+        "has_more": False,
+        "first_id": entries[0]["id"] if entries else None,
+        "last_id": entries[-1]["id"] if entries else None,
+    }
