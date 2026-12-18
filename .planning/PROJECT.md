@@ -76,11 +76,11 @@ sağlayıcıya giden güvenilir bir Anthropic Messages uyumluluk katmanı sunmak
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Paket adı `allcode`, komut `gw` | Depo adı AllCode; kısa komut günlük kullanımı kolaylaştırır | — Pending |
+| Paket adı `allcode`, komut `gw` | Depo adı AllCode; kısa komut günlük kullanımı kolaylaştırır | ✓ Good |
 | OpenAI function tool varsayılanı namespace | Resmi SIWC önizleme notu function tool'ların namespace içinde verilmesini söyler | — Pending (canlı probe) |
-| Claude uyumlu, sağlayıcı önekli keşif kimlikleri | Claude Code/Desktop model filtresi `claude`/`anthropic` arar | — Pending |
-| DeepSeek'de yerel Anthropic uç noktası passthrough | Çift çeviri yapmadan araç ve düşünme bloklarını korur | — Pending |
-| Uzak sunucu/TLS kapsam dışı | Yerel tek kullanıcılı güvenlik sınırını korur | — Pending |
+| Claude uyumlu, sağlayıcı önekli keşif kimlikleri | Claude Code/Desktop model filtresi `claude`/`anthropic` arar | ✓ Good |
+| DeepSeek'de yerel Anthropic uç noktası passthrough | Çift çeviri yapmadan araç ve düşünme bloklarını korur | ✓ Good |
+| Uzak sunucu/TLS kapsam dışı | Yerel tek kullanıcılı güvenlik sınırını korur | ✓ Good |
 
 ---
-*Last updated: 2026-12-18 after GSD project initialization*
+*Last updated: 2026-12-18 after implementation and offline verification*

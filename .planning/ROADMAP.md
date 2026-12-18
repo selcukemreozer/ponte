@@ -9,15 +9,15 @@ sarmalayıcısı, dokümantasyon ve uçtan uca doğrulamayı tamamlar.
 
 ## Phases
 
-- [ ] **Phase 1: Foundation and OAuth** - Paket, yapılandırma, güvenli depolama,
+- [x] **Phase 1: Foundation and OAuth** - Paket, yapılandırma, güvenli depolama,
   host kimliği ve yenileme rotasyonlu OAuth akışı.
 - [ ] **Phase 2: Tool-format contract** - Top-level ve namespace probe'u;
   çalışan biçimin kanıtı ve tool akışı sözleşme testleri.
-- [ ] **Phase 3: OpenAI translation** - İki yönlü istek/yanıt/SSE çevirisi ve
+- [x] **Phase 3: OpenAI translation** - İki yönlü istek/yanıt/SSE çevirisi ve
   Messages HTTP yüzeyi.
-- [ ] **Phase 4: Provider routing** - DeepSeek passthrough, ortak adaptör
+- [x] **Phase 4: Provider routing** - DeepSeek passthrough, ortak adaptör
   arayüzü, dinamik yapılandırma ve model keşfi.
-- [ ] **Phase 5: Desktop, CLI and docs** - Desktop uyumluluğu, `gw` sarmalayıcı,
+- [x] **Phase 5: Desktop, CLI and docs** - Desktop uyumluluğu, `gw` sarmalayıcı,
   README, güvenlik ve son doğrulama.
 
 ## Phase Details
@@ -34,7 +34,7 @@ döngüsü sağla.
 **Plans**: 1 plan
 
 Plans:
-- [ ] 01-01: Foundation and OAuth implementation
+- [x] 01-01: Foundation and OAuth implementation
 
 ### Phase 2: Tool-format contract
 **Goal**: Hangi function tool biçiminin ChatGPT plan kullanımıyla çalıştığını
@@ -62,7 +62,7 @@ araç kullanabilen tam çeviri sun.
 **Plans**: 1 plan
 
 Plans:
-- [ ] 03-01: Translation layer and Messages endpoint
+- [x] 03-01: Translation layer and Messages endpoint
 
 ### Phase 4: Provider routing
 **Goal**: OpenAI OAuth ve DeepSeek arasında çakışmasız, yapılandırılabilir
@@ -76,7 +76,7 @@ sağlayıcı geçişi sun.
 **Plans**: 1 plan
 
 Plans:
-- [ ] 04-01: Provider adapters, router and model catalog
+- [x] 04-01: Provider adapters, router and model catalog
 
 ### Phase 5: Desktop, CLI and docs
 **Goal**: Projeyi Claude Code ve Claude Desktop'ta doğrudan kullanılabilir hale
@@ -90,14 +90,14 @@ getir, kullanım ve güvenlik sınırlarını belgele.
 **Plans**: 1 plan
 
 Plans:
-- [ ] 05-01: Desktop compatibility, CLI, README and verification
+- [x] 05-01: Desktop compatibility, CLI, README and verification
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation and OAuth | 0/1 | Not started | - |
-| 2. Tool-format contract | 0/1 | Not started | - |
-| 3. OpenAI translation | 0/1 | Not started | - |
-| 4. Provider routing | 0/1 | Not started | - |
-| 5. Desktop, CLI and docs | 0/1 | Not started | - |
+| 1. Foundation and OAuth | 1/1 | Complete | 2026-12-18 |
+| 2. Tool-format contract | 0/1 | In progress — offline harness complete; live OAuth probe waiting | - |
+| 3. OpenAI translation | 1/1 | Complete | 2026-12-18 |
+| 4. Provider routing | 1/1 | Complete | 2026-12-18 |
+| 5. Desktop, CLI and docs | 1/1 | Complete | 2026-12-18 |
