@@ -45,7 +45,7 @@ sağlayıcıya giden güvenilir bir Anthropic Messages uyumluluk katmanı sunmak
 
 ## Context
 
-- Proje deposu: `~/Documents/GitHub/ponte` (GitHub klasörü, uzak deposuz).
+- Proje deposu: https://github.com/selcukemreozer/ponte
 - Başlangıç tarihi: 2026-12-18.
 - Python 3.11+ hedefi; geliştirme ortamındaki Python 3.14.
 - GSD v2.78.1 kullanılır; yol haritası beş dikey dilime ayrılmıştır.

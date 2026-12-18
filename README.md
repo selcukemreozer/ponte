@@ -7,7 +7,7 @@
 Ponte, Anthropic Messages API isteklerini kabul eden **yerel ve tek
 kullanıcılı** bir AI gateway'idir. İsteği iki sağlayıcıdan birine iletir:
 
-- **OpenAI OAuth (`openai/...`)**: “Sign in with ChatGPT” ile alınan token'ları
+- **OpenAI OAuth (`openai/...`)**: "Sign in with ChatGPT" ile alınan token'ları
   kullanarak Responses API'ye (`POST /v1/responses`) çevirir.
 - **DeepSeek (`deepseek/...`)**: DeepSeek'in Anthropic uyumlu
   `https://api.deepseek.com/anthropic` uç noktasına SSE passthrough yapar.
@@ -30,17 +30,18 @@ kullanabilir.
 - Zorunlu `store: false` ve `stream: true` ile Responses API istekleri;
   stream olmayan Anthropic istekleri de sonuçta tek bir Messages yanıtına
   toplanır.
-- Metin, resim, sistem/talimat, `tool_use` ↔ `function_call` ve
-  `tool_result` ↔ `function_call_output` dönüşümü.
+- Metin, resim, sistem/talimat, `tool_use`/`function_call` ve
+  `tool_result`/`function_call_output` dönüşümü.
 - OpenAI function tool'ları için **namespace** biçimi (varsayılan).
 - `GET /v1/models`, `Authorization: Bearer` veya `x-api-key` kimlik doğrulaması.
-- DeepSeek'te `deepseek-flash` ve `deepseek-v4-pro`; `claude-opus*` →
-  `deepseek-v4-pro`, `claude-sonnet*`/`claude-haiku*` → `deepseek-flash`.
+- DeepSeek'te `deepseek-flash` ve `deepseek-v4-pro`; `claude-opus*` ailesi
+  `deepseek-v4-pro` modeline, `claude-sonnet*` ve `claude-haiku*` aileleri
+  `deepseek-flash` modeline eşlenir.
 - Çalışırken TOML yapılandırmasını yeniden okuyan sağlayıcı/model yönlendirmesi.
 - `ponte login openai`, `ponte serve`, `ponte token` ve `ponte [--openai|--deepseek]
   [claude args...]` komutları; isteğe bağlı otomatik gateway başlatma.
-- Warp Terminal'de `🌉 Ponte · <sağlayıcı>` sekme başlığı ve ajan eşlemesiyle
-  Claude Code sekme logosu.
+- Warp Terminal'de sağlayıcı adını gösteren `Ponte` sekme başlığı ve ajan
+  eşlemesiyle Claude Code sekme logosu.
 
 ## Doğrulama durumu
 
@@ -58,12 +59,13 @@ kullanabilir.
   [`docs/probes/2026-12-18T150756Z/`](docs/probes/2026-12-18T150756Z/)
   altındadır.
 - Varsayılan namespace hattı ayrıca gerçek OAuth hesabıyla
-  `/v1/messages` üzerinden uçtan uca denendi: `tool_use` → `tool_result` →
-  `end_turn` final metni. Ayrıntılar aynı doğrulama belgesindedir.
+  `/v1/messages` üzerinden uçtan uca denendi. `tool_use` ile başlayan tur
+  `tool_result` ile devam etti ve `end_turn` final metniyle tamamlandı.
+  Ayrıntılar aynı doğrulama belgesindedir.
 - **Claude Code CLI 2.1.332** ile `ponte --openai` üzerinden basit metin testi ve
-  gerçek `Read` tool turu başarılı oldu: `tool_use` → `tool_result` → final
-  içerik. Ayrıntılar [`docs/claude-code-verification.md`](docs/claude-code-verification.md)
-  içindedir.
+  gerçek `Read` tool turu başarılı oldu. `tool_use` ve `tool_result` sonrasında
+  final içerik döndü. Ayrıntılar
+  [`docs/claude-code-verification.md`](docs/claude-code-verification.md) içindedir.
 
 ## Kurulum
 
@@ -71,6 +73,7 @@ Python 3.11+ gerekir. Claude Code CLI sisteminizde zaten kurulu olmalıdır;
 Ponte onu paketlemez veya değiştirmez.
 
 ```bash
+git clone https://github.com/selcukemreozer/ponte.git
 cd ponte
 python3 -m venv .venv
 source .venv/bin/activate
@@ -94,8 +97,7 @@ Her iki yöntem de `ponte` komutunu `~/.local/bin` altına bağlar; bu dizin
 
 `ponte: command not found` alırsanız yeni bir terminal açın veya mevcut zsh
 oturumunda `rehash` çalıştırın. Hâlâ bulunamıyorsa `~/.local/bin` dizinini
-`PATH`'e ekleyin. Bu makinede ek olarak `~/.zshenv` içinde PATH tanımı ve
-`/opt/homebrew/bin/ponte` bağlantısı bulunur; `ponte` doğrudan çağrılabilir.
+`PATH`'e ekleyin.
 
 İlk çalıştırmada kullanıcıya özel yapılandırma
 `~/.ponte/config.toml` konumunda oluşturulur. Örnek için
@@ -132,7 +134,7 @@ açık bir 400 hatası döndürülür. 2026-12-18 tarihli güncel DeepSeek belge
 user mesajlarındaki `document` bloklarının `text`/`file` kaynaklarıyla
 desteklendiğini söylediği için bu bloklar silinmez.
 
-### OpenAI — Sign in with ChatGPT
+### OpenAI: Sign in with ChatGPT
 
 ```bash
 ponte login openai
@@ -248,7 +250,7 @@ bunun yerine `ponte` komutunu Warp'ın Claude Code ajanıyla eşleyin. Ponte
 zaten orijinal Claude Code CLI'sini sardığı için sekmede Claude Code logosu
 ve ajan araç çubuğu görünür.
 
-Warp ayarlarındaki **Settings → Agents → Third party CLI agents → Commands that
+Warp ayarlarındaki **Settings > Agents > Third party CLI agents > Commands that
 enable the toolbar** bölümüne `^ponte(\s|$)` desenini ekleyip **Claude Code**
 seçin; veya `~/.warp/settings.toml` dosyasına şu satırları ekleyip Warp'ı
 yeniden başlatın:
@@ -258,22 +260,22 @@ yeniden başlatın:
 cli_agent_toolbar_enabled_commands = { "^ponte(\\s|$)" = "Claude" }
 ```
 
-Sarmalayıcı ayrıca Warp oturumlarında sekme başlığını OSC 2 ile
-`🌉 Ponte · OpenAI` / `🌉 Ponte · DeepSeek` olarak yazar. Başlığın Claude
-Code'un kendi başlığıyla ezilmemesi için yalnızca bu durumda, alt sürecin
-ortam kopyasına `CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1` eklenir. Bu davranış
-Warp dışında etkin değildir; çıktı bir terminale (TTY) bağlı değilse, örneğin
+Sarmalayıcı ayrıca Warp oturumlarında OSC 2 ile `Ponte` adını ve sağlayıcı
+etiketini içeren bir sekme başlığı yazar. Başlığın Claude Code'un kendi
+başlığıyla ezilmemesi için yalnızca bu durumda, alt sürecin ortam kopyasına
+`CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1` eklenir. Bu davranış Warp dışında etkin
+değildir; çıktı bir terminale (TTY) bağlı değilse, örneğin
 `ponte --print ... | jq` hattında, kaçış dizisi yazılmaz ve ortam değişkeni
 eklenmez.
 
-## Claude Desktop — Third-Party Inference (Gateway)
+## Claude Desktop: Third-Party Inference (Gateway)
 
 Önce gateway'i başlatın (`ponte serve` veya bir `ponte` oturumu) ve yerel gateway
 token'ını `ponte token` ile öğrenin.
 
 1. Claude Desktop'ta **Help > Troubleshooting > Enable Developer Mode** seçin
    ve uygulamayı yeniden başlatın.
-2. **Developer > Configure Third-Party Inference…** ekranını açın.
+2. **Developer > Configure Third-Party Inference...** ekranını açın.
 3. **Inference provider** olarak **Gateway** seçin.
 4. **Base URL** alanına `http://127.0.0.1:<port>` girin. **Sonuna `/v1`
    eklemeyin**; uygulama `/v1/messages` yolunu kendisi ekler.
@@ -289,8 +291,8 @@ dahil tüm masaüstü oturumlarını** gateway üzerinden geçirir.
 
 Desktop, loopback dışındaki adreslerde düz HTTP kabul etmez; HTTPS zorunludur.
 Ponte yalnızca `127.0.0.1`/loopback üzerinde düz HTTP sunar ve uzak dağıtım
-için tasarlanmamıştır. Loopback dışı erişim gerekiyorsa ayrı bir HTTPS son
-buldurucu ters vekil gerekir; bu destek bu projenin kapsamında değildir.
+için tasarlanmamıştır. Loopback dışı erişim gerekiyorsa HTTPS sonlandırması
+yapan ayrı bir ters vekil gerekir; bu destek bu projenin kapsamında değildir.
 
 ### Model keşfi ve Test connection
 
@@ -313,11 +315,11 @@ bir sağlayıcının adı (`openai`, `deepseek`, `gpt`) geçen modelleri de eler
 Bu yüzden varsayılan sağlayıcının native modelleri, sağlayıcı adı içermeyen
 öneksiz `claude-gateway-...` keşif alias'larıyla sunulur:
 
-- Varsayılan `openai` için `claude-gateway-6.3-astra` → `gpt-6.3-astra`,
-  `claude-gateway-6.2-sol` → `gpt-6.2-sol`. Model seçicide
-  `OpenAI · GPT-6.3-Astra` gibi görünürler.
-- Varsayılan `deepseek` için `claude-gateway-flash` → `deepseek-flash`,
-  `claude-gateway-v4-pro` → `deepseek-v4-pro`.
+- Varsayılan `openai` için `claude-gateway-6.3-astra` modeli `gpt-6.3-astra`
+  modeline, `claude-gateway-6.2-sol` ise `gpt-6.2-sol` modeline gider.
+  Model seçicide `OpenAI · GPT-6.3-Astra` gibi görünürler.
+- Varsayılan `deepseek` için `claude-gateway-flash` modeli `deepseek-flash`
+  modeline, `claude-gateway-v4-pro` ise `deepseek-v4-pro` modeline gider.
 - Varsayılan olmayan sağlayıcıda aynı keşif alias'ları
   `openai/claude-gateway-6.3-astra` veya `deepseek/claude-gateway-flash`
   biçiminde önekli listelenir.
@@ -365,9 +367,10 @@ gateway_port = 8787
 
 İstekteki `model` alanı:
 
-- `deepseek/...` → doğrudan DeepSeek adaptörü;
-- `openai/...` → doğrudan OpenAI Responses adaptörü;
-- önek yoksa → `default_provider` (veya `DEFAULT_PROVIDER` ortam değişkeni).
+- `deepseek/...` önekli istekler doğrudan DeepSeek adaptörüne gider.
+- `openai/...` önekli istekler doğrudan OpenAI Responses adaptörüne gider.
+- Önek yoksa `default_provider` kullanılır (veya `DEFAULT_PROVIDER` ortam
+  değişkeni).
 
 Önek çıkarıldıktan sonra sağlayıcının `model_map` tablosu uygulanır. Üst
 düzey `model_map` tablosu da desteklenir (sağlayıcıya özel tablo varsa o
@@ -405,10 +408,10 @@ güvenli yok sayma, beta başlığına bağlı Anthropic'e özgü özelliklerin
 upstream'de etkinleşmeyeceği anlamına gelir.
 
 OpenAI giden isteği her zaman `store: false`, `stream: true` ve `input`
-dizisi taşır. Anthropic'in `temperature`, `top_p`, `top_k`, `max_tokens`,
-`stop_sequences`, `metadata`, `thinking` gibi bu rota tarafından kabul
-edilmeyen alanları filtreye takılıp gönderilmez. Çevirmen yalnızca
-desteklenen alanları üretir. Hata yanıtları Anthropic
+dizisi taşır. Anthropic isteğindeki `temperature`, `top_p`, `top_k`,
+`max_tokens`, `stop_sequences`, `metadata`, `thinking` gibi bu rotada
+desteklenmeyen alanlar istekten çıkarılır ve OpenAI'ye gönderilmez. Çevirmen
+yalnızca desteklenen alanları üretir. Hata yanıtları Anthropic
 `{"type":"error","error":{"type":...,"message":...}}` zarfına çevrilir.
 
 DeepSeek yolunda istek gövdesi Anthropic Messages olarak olduğu gibi kalır;
@@ -454,12 +457,6 @@ Probe sonrası yorumlama için `docs/tool-format-verification.md`, resmi kaynak
 bağlantıları ve 2026-12-18 tarihli değerler için
 `docs/official-references.md` dosyasına bakın.
 
-GSD v1 tarzı ayrıntılı proje kayıtları `.planning/` altında sürümlenir.
-Kurulu GSD v2.78.1 CLI'sinin kullandığı `.gsd/` çalışma zamanı durumu
-(`.gsd/STATE.md`, M001 yol haritası ve dilim/task kayıtları) yerel çalışma
-kopyasında tutulur ve `.gitignore` ile izlenmez; `gsd headless query` aktif
-görev kalmadığını ve M001'in beş diliminin de tamamlandığını gösterir.
-
 ## Bilinen sınırlamalar
 
 - OAuth giriş akışı kullanıcı etkileşimi gerektirir; canlı probe için geçerli
@@ -479,14 +476,14 @@ görev kalmadığını ve M001'in beş diliminin de tamamlandığını gösterir
 
 ## Resmi kaynaklar
 
-- [Sign in with ChatGPT — OpenAI Developers](https://developers.openai.com/siwc/token-sharing-open-source/)
-- [Sign in with ChatGPT — Registration and sign-in](https://developers.openai.com/siwc/token-sharing-open-source/sign-in)
-- [Sign in with ChatGPT — Accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions)
-- [Sign in with ChatGPT — Preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)
-- [OpenAI Responses — Function calling](https://developers.openai.com/api/docs/guides/function-calling)
-- [Claude Code — LLM gateway protocol](https://code.claude.com/docs/en/llm-gateway-protocol)
-- [Claude Desktop — Deploy on 3P with an LLM gateway](https://claude.com/docs/third-party/claude-desktop/gateway)
-- [DeepSeek — Using the Anthropic API](https://api-docs.deepseek.com/guides/anthropic_api/)
+- [Sign in with ChatGPT: OpenAI Developers](https://developers.openai.com/siwc/token-sharing-open-source/)
+- [Sign in with ChatGPT: Registration and sign-in](https://developers.openai.com/siwc/token-sharing-open-source/sign-in)
+- [Sign in with ChatGPT: Accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions)
+- [Sign in with ChatGPT: Preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)
+- [OpenAI Responses: Function calling](https://developers.openai.com/api/docs/guides/function-calling)
+- [Claude Code: LLM gateway protocol](https://code.claude.com/docs/en/llm-gateway-protocol)
+- [Claude Desktop: Deploy on 3P with an LLM gateway](https://claude.com/docs/third-party/claude-desktop/gateway)
+- [DeepSeek: Using the Anthropic API](https://api-docs.deepseek.com/guides/anthropic_api/)
 
 ## Lisans
 
