@@ -54,7 +54,7 @@ resmi dokümanla uyumlu namespace biçimi seçilmiştir.
 
 ## Canlı probe sonucu
 
-OAuth girişi `gw login openai` ile tamamlandıktan sonra
+OAuth girişi `ponte login openai` ile tamamlandıktan sonra
 `python scripts/probe_tool_format.py` çalıştırıldı. Script iki biçim için
 `store: false`, `stream: true` ve `tool_choice: "required"` ile ayrı Responses
 istekleri gönderdi. İkinci istekte ilk yanıtın tamamı (`response.completed`
@@ -177,7 +177,7 @@ yapılmadı (biçim çevrimdışı testlerde kapsanır).
 ## Yeniden üretme
 
 ```bash
-gw login openai
+ponte login openai
 python scripts/probe_tool_format.py
 ```
 

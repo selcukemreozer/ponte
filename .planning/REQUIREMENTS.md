@@ -9,7 +9,7 @@ bir Anthropic Messages uyumluluk katmanı sunmak.
 ### Foundation
 
 - [x] **FOUND-01**: Proje Python 3.11+ için paketlenir; FastAPI, Uvicorn, httpx,
-  PyJWT/cryptography bağımlılıkları ve `gw` konsol komutu tanımlıdır.
+  PyJWT/cryptography bağımlılıkları ve `ponte` konsol komutu tanımlıdır.
 - [x] **FOUND-02**: MIT lisansı, `.gitignore` ve token içermeyen
   `config.example.toml` vardır; token/config dosyaları Git tarafından izlenmez.
 - [x] **FOUND-03**: Yapılandırma TOML dosyasından okunur; ortam değişkenleri
@@ -99,7 +99,7 @@ bir Anthropic Messages uyumluluk katmanı sunmak.
   Messages API JSON veya SSE yanıtı döndürür.
 - [x] **DESK-04**: README, Desktop Developer Mode, Gateway, `/v1`'siz Base URL,
   static API key, Bearer/x-api-key ve yeniden başlatma adımlarını anlatır.
-- [x] **CLI-01**: `gw login openai`, `gw serve` ve `gw [--openai|--deepseek]
+- [x] **CLI-01**: `ponte login openai`, `ponte serve` ve `ponte [--openai|--deepseek]
   [claude args...]` komutları `[project.scripts]` ile sağlanır.
 - [x] **CLI-02**: Sarmalayıcı gateway çalışmıyorsa güvenli biçimde arka planda
   başlatır veya net hata verir; hazır olduğunu doğrular.

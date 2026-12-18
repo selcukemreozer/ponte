@@ -33,7 +33,7 @@ Progress: [██████████] 100%
 
 ### Decisions
 
-- Ponte adı ve `gw` komutu kullanılacak.
+- Ponte adı ve `ponte` komutu kullanılacak.
 - OpenAI function tool için varsayılan biçim namespace olarak uygulandı ve
   canlı olarak doğrulandı. Canlı probe top-level biçiminin de çalıştığını
   gösterdi; namespace resmi dokümanla uyumlu varsayılan olarak kaldı.

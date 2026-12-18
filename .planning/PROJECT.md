@@ -25,7 +25,7 @@ sağlayıcıya giden güvenilir bir Anthropic Messages uyumluluk katmanı sunmak
   probe ile doğrulanması — Phase 2; 2026-12-18 canlı probe, iki biçim de başarılı.
 - ✓ OpenAI OAuth ve DeepSeek sağlayıcıları arasında önek ve yapılandırma
   tabanlı yönlendirme — Phase 4.
-- ✓ Claude Desktop 3P Gateway uyumluluğu ve `gw` sarmalayıcı CLI'si — Phase 5.
+- ✓ Claude Desktop 3P Gateway uyumluluğu ve `ponte` sarmalayıcı CLI'si — Phase 5.
 - ✓ Kapsamlı çevrimdışı testler, README ve güncel resmi kaynak referansları — Phase 5.
 
 ### Active
@@ -78,7 +78,7 @@ sağlayıcıya giden güvenilir bir Anthropic Messages uyumluluk katmanı sunmak
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Paket adı `ponte`, komut `gw` | Depo adı Ponte; kısa komut günlük kullanımı kolaylaştırır | ✓ Good |
+| Paket adı `ponte`, komut `ponte` | Depo adı Ponte; kısa komut günlük kullanımı kolaylaştırır | ✓ Good |
 | OpenAI function tool varsayılanı namespace | Resmi SIWC önizleme notu namespace/additional_tools der; canlı probe top-level'ın da çalıştığını gösterdi | ✓ Good — varsayılan namespace, canlı doğrulandı |
 | Claude uyumlu, sağlayıcı önekli keşif kimlikleri | Claude Code/Desktop model filtresi `claude`/`anthropic` arar | ✓ Good |
 | DeepSeek'de yerel Anthropic uç noktası passthrough | Çift çeviri yapmadan araç ve düşünme bloklarını korur | ✓ Good |

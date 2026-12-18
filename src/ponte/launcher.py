@@ -1,4 +1,4 @@
-"""`gw` wrapper helpers: child-only environment, auto-start, and Claude exec."""
+"""`ponte` wrapper helpers: child-only environment, auto-start, and Claude exec."""
 
 from __future__ import annotations
 

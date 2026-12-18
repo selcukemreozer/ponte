@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Live top-level vs namespace function-tool probe for ChatGPT-plan OAuth.
 
-Run after `gw login openai`:
+Run after `ponte login openai`:
 
     python scripts/probe_tool_format.py
     python scripts/probe_tool_format.py --model gpt-6.2-sol --output-dir probe-results
@@ -423,7 +423,7 @@ async def async_main(args: argparse.Namespace) -> int:
         token = await asyncio.to_thread(store.refresh_if_needed, config)
     except Exception as exc:  # noqa: BLE001 - credential/network boundary must report a friendly failure
         print(
-            f"OpenAI OAuth kimliği kullanılamıyor: {exc}\nÖnce `gw login openai` çalıştırın.",
+            f"OpenAI OAuth kimliği kullanılamıyor: {exc}\nÖnce `ponte login openai` çalıştırın.",
             file=sys.stderr,
         )
         return 2

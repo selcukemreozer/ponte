@@ -8,7 +8,7 @@
 - `Authorization: Bearer` ve `x-api-key` kabulü; bilinmeyen
   `anthropic-version`/`anthropic-beta` başlıklarını 400 üretmeden yok sayma.
 - Minimal Test connection isteği için geçerli JSON/SSE yanıtı.
-- `gw login openai`, `gw serve`, `gw token` ve `gw [--openai|--deepseek]
+- `ponte login openai`, `ponte serve`, `ponte token` ve `ponte [--openai|--deepseek]
   [claude args...]`; otomatik gateway başlatma, health + auth-check, günlük
   yolu ve net hata.
 - Yalnızca çocuk süreç ortamına gateway değişkenleri + sağlayıcı-önekli model

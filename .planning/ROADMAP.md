@@ -4,7 +4,7 @@
 
 Ponte, önce güvenli OAuth ve yapılandırma temelini, ardından tool biçimi
 kanıtını ve OpenAI protokol çevirisini kurar. Sağlayıcı adaptörleri ve
-yönlendirme üstüne eklenir; son dilim Claude Desktop uyumluluğu, `gw`
+yönlendirme üstüne eklenir; son dilim Claude Desktop uyumluluğu, `ponte`
 sarmalayıcısı, dokümantasyon ve uçtan uca doğrulamayı tamamlar.
 
 ## Phases
@@ -17,7 +17,7 @@ sarmalayıcısı, dokümantasyon ve uçtan uca doğrulamayı tamamlar.
   Messages HTTP yüzeyi.
 - [x] **Phase 4: Provider routing** - DeepSeek passthrough, ortak adaptör
   arayüzü, dinamik yapılandırma ve model keşfi.
-- [x] **Phase 5: Desktop, CLI and docs** - Desktop uyumluluğu, `gw` sarmalayıcı,
+- [x] **Phase 5: Desktop, CLI and docs** - Desktop uyumluluğu, `ponte` sarmalayıcı,
   README, güvenlik ve son doğrulama.
 
 ## Phase Details
@@ -28,7 +28,7 @@ döngüsü sağla.
 **Depends on**: Nothing
 **Requirements**: FOUND-01..03, OAUTH-01..08
 **Success Criteria**:
-  1. Kurulum ve `gw --help` çalışır; token içermeyen örnek yapılandırma vardır.
+  1. Kurulum ve `ponte --help` çalışır; token içermeyen örnek yapılandırma vardır.
   2. OAuth callback/PKCE akışı sahte token uç noktasıyla test edilir.
   3. Refresh rotasyonu iki eşzamanlı yenilemede eski token'ı kaybetmez.
 **Plans**: 1 plan
@@ -85,7 +85,7 @@ getir, kullanım ve güvenlik sınırlarını belgele.
 **Requirements**: DESK-01..04, CLI-01..04, DOC-01..02
 **Success Criteria**:
   1. Bearer ve x-api-key ile Test connection tarzı istek 200 döner.
-  2. `gw` gateway'i gerektiğinde başlatır ve yalnızca alt sürece ortam verir.
+  2. `ponte` gateway'i gerektiğinde başlatır ve yalnızca alt sürece ortam verir.
   3. README kurulum, Desktop adımları, uyarılar ve kaynak doğrulamasını içerir.
 **Plans**: 1 plan
 

@@ -151,7 +151,7 @@ class LoopbackCallbackServer:
         if not self._event.wait(timeout_seconds):
             raise OAuthError(
                 f"OAuth callback {timeout_seconds:.0f} saniye içinde gelmedi. "
-                "Tarayıcıda girişi tamamladıktan sonra `gw login openai` komutunu yeniden çalıştırın."
+                "Tarayıcıda girişi tamamladıktan sonra `ponte login openai` komutunu yeniden çalıştırın."
             )
         if self._captured is None:
             raise OAuthError("OAuth callback sonucu okunamadı.")

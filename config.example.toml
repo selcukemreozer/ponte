@@ -1,7 +1,7 @@
-# Ponte local configuration — copy to config.toml or let `gw` create it at
+# Ponte local configuration — copy to config.toml or let `ponte` create it at
 # ~/.ponte/config.toml. config.toml is ignored by Git.
 #
-# Change `default_provider` to "openai" after `gw login openai`, or use a
+# Change `default_provider` to "openai" after `ponte login openai`, or use a
 # model prefix such as deepseek/ or openai/ to override it per request.
 
 default_provider = "deepseek"

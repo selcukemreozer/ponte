@@ -1,4 +1,4 @@
-"""Persistent local gateway credential shared by `gw serve` and `gw`."""
+"""Persistent local gateway credential shared by `ponte serve` and `ponte`."""
 
 from __future__ import annotations
 

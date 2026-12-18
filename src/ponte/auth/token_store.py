@@ -168,7 +168,7 @@ class CredentialStore:
 
     def load_credentials(self) -> CredentialRecord:
         if not self.credentials_path.exists():
-            raise OAuthNotLoggedIn("OpenAI oturumu yok. Önce `gw login openai` çalıştırın.")
+            raise OAuthNotLoggedIn("OpenAI oturumu yok. Önce `ponte login openai` çalıştırın.")
         warn_if_permissive(self.credentials_path)
         raw = read_json(self.credentials_path)
         return CredentialRecord.from_dict(raw)
@@ -206,11 +206,11 @@ class CredentialStore:
                 if not record.chatgpt_plan_enabled:
                     raise OAuthScopeError(
                         "OpenAI oturumu `chatgpt.tokens.use.direct` kapsamına sahip değil. "
-                        "`gw login openai` ile ChatGPT plan kullanımını yeniden onaylayın."
+                        "`ponte login openai` ile ChatGPT plan kullanımını yeniden onaylayın."
                     )
                 if record.reauth_required:
                     raise OAuthRefreshError(
-                        "OpenAI oturumunun yenilenmesi gerekiyor. `gw login openai` çalıştırın.",
+                        "OpenAI oturumunun yenilenmesi gerekiyor. `ponte login openai` çalıştırın.",
                         reauth_required=True,
                     )
                 if not force and not record.is_refresh_due(current, skew_seconds):
@@ -225,7 +225,7 @@ class CredentialStore:
     ) -> CredentialRecord:
         if not record.refresh_token:
             raise OAuthRefreshError(
-                "OpenAI refresh token bulunamadı. `gw login openai` çalıştırın.",
+                "OpenAI refresh token bulunamadı. `ponte login openai` çalıştırın.",
                 reauth_required=True,
             )
         data = {
@@ -255,7 +255,7 @@ class CredentialStore:
                 self.save_credentials(invalidated)
                 raise OAuthRefreshError(
                     f"OpenAI refresh token artık kullanılamıyor ({code or response.status_code}). "
-                    "`gw login openai` ile yeniden giriş yapın.",
+                    "`ponte login openai` ile yeniden giriş yapın.",
                     code=code,
                     reauth_required=True,
                 )

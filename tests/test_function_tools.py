@@ -1,6 +1,6 @@
 """Contract tests for the critical top-level vs namespace function-tool probe.
 
-The live probes require an interactive `gw login openai` and are not enabled in
+The live probes require an interactive `ponte login openai` and are not enabled in
 normal unit test runs. Offline tests cover the exact request shapes, streamed
 function_call events, function_call_output follow-up, and final answer.
 """
@@ -218,7 +218,7 @@ def test_multi_step_tool_call_to_final_answer_contract() -> None:
 
 @pytest.mark.skipif(
     not __import__("os").environ.get("PONTE_LIVE_PROBE"),
-    reason="live OAuth tool-format probes require `gw login openai` and PONTE_LIVE_PROBE=1",
+    reason="live OAuth tool-format probes require `ponte login openai` and PONTE_LIVE_PROBE=1",
 )
 def test_live_probe_is_opt_in() -> None:
     # The script is the authoritative live harness; see scripts/probe_tool_format.py.

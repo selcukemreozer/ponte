@@ -28,7 +28,7 @@ def test_wrapper_environment_is_child_only_and_provider_scoped() -> None:
         "ANTHROPIC_AUTH_TOKEN": "old-token",
         "ANTHROPIC_BASE_URL": "https://api.anthropic.com",
     }
-    deep = build_child_environment("deepseek", config, "gw-token", base_environment=base)
+    deep = build_child_environment("deepseek", config, "ponte-token", base_environment=base)
     assert base["ANTHROPIC_API_KEY"] == "stray-key"
     assert base["ANTHROPIC_AUTH_TOKEN"] == "old-token"
     assert "ANTHROPIC_API_KEY" not in deep
@@ -36,14 +36,14 @@ def test_wrapper_environment_is_child_only_and_provider_scoped() -> None:
     assert "CLAUDE_CODE_USE_BEDROCK" not in deep
     assert deep["KEEP_ME"] == "yes"
     assert deep["ANTHROPIC_BASE_URL"] == "http://127.0.0.1:8787"
-    assert deep["ANTHROPIC_AUTH_TOKEN"] == "gw-token"
+    assert deep["ANTHROPIC_AUTH_TOKEN"] == "ponte-token"
     assert deep["CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"] == "1"
     assert deep["ANTHROPIC_MODEL"] == "deepseek/claude-sonnet-5-5"
     assert deep["ANTHROPIC_DEFAULT_OPUS_MODEL"] == "deepseek/claude-opus-5-5"
     assert deep["ANTHROPIC_DEFAULT_SONNET_MODEL"] == "deepseek/claude-sonnet-5-5"
     assert deep["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == "deepseek/claude-haiku-5-5"
 
-    openai = build_child_environment("openai", config, "gw-token", base_environment=base)
+    openai = build_child_environment("openai", config, "ponte-token", base_environment=base)
     for key in (
         "ANTHROPIC_MODEL",
         "ANTHROPIC_DEFAULT_OPUS_MODEL",
@@ -132,7 +132,7 @@ def _free_port() -> int:
 
 
 @pytest.mark.skipif(os.name != "posix", reason="process-group cleanup below is POSIX-specific")
-def test_gw_wrapper_autostarts_real_gateway_and_keeps_sessions_isolated(tmp_path: Path) -> None:
+def test_ponte_wrapper_autostarts_real_gateway_and_keeps_sessions_isolated(tmp_path: Path) -> None:
     port = _free_port()
     home = tmp_path / "home"
     home.mkdir()
@@ -160,8 +160,8 @@ def test_gw_wrapper_autostarts_real_gateway_and_keeps_sessions_isolated(tmp_path
         encoding="utf-8",
     )
     fake_claude.chmod(0o755)
-    gw = Path(sys.executable).with_name("gw")
-    assert gw.exists()
+    ponte = Path(sys.executable).with_name("ponte")
+    assert ponte.exists()
     output = tmp_path / "claude-output.json"
     env = os.environ.copy()
     env.update(
@@ -177,7 +177,7 @@ def test_gw_wrapper_autostarts_real_gateway_and_keeps_sessions_isolated(tmp_path
     pid_file = home / "gateway.pid"
     try:
         first = subprocess.run(
-            [str(gw), "--deepseek", "--deepseek-arg", "hello world"],
+            [str(ponte), "--deepseek", "--deepseek-arg", "hello world"],
             env=env,
             capture_output=True,
             text=True,
@@ -199,7 +199,7 @@ def test_gw_wrapper_autostarts_real_gateway_and_keeps_sessions_isolated(tmp_path
         assert b"Traceback" not in (home / "logs" / "gateway.log").read_bytes()
 
         second = subprocess.run(
-            [str(gw), "--openai", "-p", "hello"],
+            [str(ponte), "--openai", "-p", "hello"],
             env=env,
             capture_output=True,
             text=True,
@@ -227,14 +227,14 @@ def test_gw_wrapper_autostarts_real_gateway_and_keeps_sessions_isolated(tmp_path
 
 
 def test_console_help_and_version() -> None:
-    gw = Path(sys.executable).with_name("gw")
+    ponte = Path(sys.executable).with_name("ponte")
     help_result = subprocess.run(
-        [str(gw), "--help"], capture_output=True, text=True, timeout=10, check=False
+        [str(ponte), "--help"], capture_output=True, text=True, timeout=10, check=False
     )
     assert help_result.returncode == 0
-    assert "gw login openai" in help_result.stdout
-    assert "gw serve" in help_result.stdout
+    assert "ponte login openai" in help_result.stdout
+    assert "ponte serve" in help_result.stdout
     version = subprocess.run(
-        [str(gw), "--version"], capture_output=True, text=True, timeout=10, check=False
+        [str(ponte), "--version"], capture_output=True, text=True, timeout=10, check=False
     )
     assert version.returncode == 0 and version.stdout.strip().startswith("Ponte ")

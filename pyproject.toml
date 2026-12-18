@@ -27,7 +27,7 @@ dev = [
 ]
 
 [project.scripts]
-gw = "ponte.cli:main"
+ponte = "ponte.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

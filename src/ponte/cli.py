@@ -1,4 +1,4 @@
-"""The single `gw` command: login, serve, token, and transparent Claude wrapper."""
+"""The single `ponte` command: login, serve, token, and transparent Claude wrapper."""
 
 from __future__ import annotations
 
@@ -18,14 +18,14 @@ from .launcher import GatewayLaunchError, run_claude_subprocess
 from .paths import ponte_home
 
 MAIN_HELP = """\
-gw — Ponte local gateway
+ponte — Ponte local gateway
 
 Kullanım:
-  gw login openai [--callback-port PORT] [--timeout SANİYE] [--no-browser]
-  gw serve [--port PORT] [--log-level LEVEL]
-  gw token
-  gw [--openai | --deepseek] [claude args...]
-  gw --help
+  ponte login openai [--callback-port PORT] [--timeout SANİYE] [--no-browser]
+  ponte serve [--port PORT] [--log-level LEVEL]
+  ponte token
+  ponte [--openai | --deepseek] [claude args...]
+  ponte --help
 
 Sağlayıcı seçilmediyse config.toml içindeki default_provider kullanılır.
 Çalışan bir Claude oturumunun ortamına yalnızca alt süreç için gateway
@@ -34,7 +34,7 @@ değişkenleri eklenir; sistemdeki orijinal claude binary'si değiştirilmez.
 
 
 def _login_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="gw login")
+    parser = argparse.ArgumentParser(prog="ponte login")
     parser.add_argument("provider", choices=["openai"], help="OAuth sağlayıcısı")
     parser.add_argument("--callback-port", type=int, default=None)
     parser.add_argument("--timeout", type=float, default=300.0)
@@ -53,7 +53,7 @@ def _login_parser() -> argparse.ArgumentParser:
 
 
 def _serve_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="gw serve")
+    parser = argparse.ArgumentParser(prog="ponte serve")
     parser.add_argument("--port", type=int, default=None)
     parser.add_argument("--log-level", default="info")
     return parser
@@ -129,7 +129,9 @@ def command_serve(args: list[str]) -> int:
         del token  # create the persistent credential without printing it here
         app = create_app(runtime)
         print(f"Ponte gateway: http://{config.gateway.host}:{port}")
-        print(f"Gateway token dosyası: {ponte_home() / 'gateway-token'} (yazdırmak için: gw token)")
+        print(
+            f"Gateway token dosyası: {ponte_home() / 'gateway-token'} (yazdırmak için: ponte token)"
+        )
         import uvicorn
 
         uvicorn.run(app, host=config.gateway.host, port=port, log_level=ns.log_level)

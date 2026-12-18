@@ -294,7 +294,7 @@ def create_app(
 
     @application.get("/v1/auth-check")
     async def auth_check(request: Request) -> JSONResponse:
-        # Tiny authenticated endpoint used by `gw` to verify that a running
+        # Tiny authenticated endpoint used by `ponte` to verify that a running
         # gateway shares its child-only session token. It does not call any
         # upstream provider and is not part of the Anthropic Messages surface.
         authorize_request(request, runtime)

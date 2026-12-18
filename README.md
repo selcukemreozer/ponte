@@ -18,7 +18,7 @@ kullanabilir.
 
 > **Önemli:** Bu proje yalnızca yerel/bireysel kullanım içindir. Anthropic
 > tarafından resmi olarak desteklenmez, onlarla bağlantılı değildir ve Claude
-> Code'un binary dosyası bu depoya dahil edilmemiştir. `gw` sarmalayıcısı
+> Code'un binary dosyası bu depoya dahil edilmemiştir. `ponte` sarmalayıcısı
 > sisteminizdeki orijinal `claude` komutunu değiştirmeden `subprocess` ile
 > başlatır. OpenAI, Anthropic ve DeepSeek hizmetlerine ilişkin kendi
 > koşulları ve kullanım politikaları geçerlidir.
@@ -37,7 +37,7 @@ kullanabilir.
 - DeepSeek'te `deepseek-flash` ve `deepseek-v4-pro`; `claude-opus*` →
   `deepseek-v4-pro`, `claude-sonnet*`/`claude-haiku*` → `deepseek-flash`.
 - Çalışırken TOML yapılandırmasını yeniden okuyan sağlayıcı/model yönlendirmesi.
-- `gw login openai`, `gw serve`, `gw token` ve `gw [--openai|--deepseek]
+- `ponte login openai`, `ponte serve`, `ponte token` ve `ponte [--openai|--deepseek]
   [claude args...]` komutları; isteğe bağlı otomatik gateway başlatma.
 
 ## Doğrulama durumu
@@ -58,7 +58,7 @@ kullanabilir.
 - Varsayılan namespace hattı ayrıca gerçek OAuth hesabıyla
   `/v1/messages` üzerinden uçtan uca denendi: `tool_use` → `tool_result` →
   `end_turn` final metni. Ayrıntılar aynı doğrulama belgesindedir.
-- **Claude Code CLI 2.1.332** ile `gw --openai` üzerinden basit metin testi ve
+- **Claude Code CLI 2.1.332** ile `ponte --openai` üzerinden basit metin testi ve
   gerçek `Read` tool turu başarılı oldu: `tool_use` → `tool_result` → final
   içerik. Ayrıntılar [`docs/claude-code-verification.md`](docs/claude-code-verification.md)
   içindedir.
@@ -73,10 +73,22 @@ cd ponte
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[dev]'
-gw --help
+ponte --help
 ```
 
-`gw` komutu `pyproject.toml` içindeki `[project.scripts]` girişiyle kurulur.
+`ponte` komutu `pyproject.toml` içindeki `[project.scripts]` girişiyle kurulur.
+
+Komutu her terminalde, sanal ortam etkinleştirmeden kullanmak için kullanıcı
+düzeyinde de kurabilirsiniz:
+
+```bash
+pipx install --editable .
+# veya: uv tool install --editable .
+ponte --version
+```
+
+Her iki yöntem de `ponte` komutunu `~/.local/bin` altına bağlar; bu dizin
+`PATH` içinde olmalıdır.
 
 İlk çalıştırmada kullanıcıya özel yapılandırma
 `~/.ponte/config.toml` konumunda oluşturulur. Örnek için
@@ -93,7 +105,7 @@ yoktur.
 
 ```bash
 export DEEPSEEK_API_KEY="<deepseek-api-key>"
-gw --deepseek
+ponte --deepseek
 ```
 
 API anahtarı yalnızca ortamda kalmak zorunda değildir; gitignore'lu yerel
@@ -116,7 +128,7 @@ desteklendiğini söylediği için bu bloklar silinmez.
 ### OpenAI — Sign in with ChatGPT
 
 ```bash
-gw login openai
+ponte login openai
 ```
 
 Komut sistem tarayıcısını açar, PKCE ile yetkilendirme yapar ve yerel
@@ -145,7 +157,7 @@ belgesiyle doğrulandı:
 | Revocation | `https://auth.openai.com/api/accounts/oauth/revoke` |
 | JWKS | `https://auth.openai.com/.well-known/jwks.json` |
 
-`gw login openai` bu değerleri canlı OIDC belgesiyle karşılaştırır. Gateway
+`ponte login openai` bu değerleri canlı OIDC belgesiyle karşılaştırır. Gateway
 açılışı da varsayılan olarak doğrulama yapar; sonuç `GET /healthz` içindeki
 `oauth_endpoints` alanından görülebilir. Doğrulama ağ hatası nedeniyle
 çalışamazsa gateway'i yalnızca bu yüzden durdurmaz; eşleşmeyen uç noktalar
@@ -157,17 +169,17 @@ uyarı günlüğüne yazılır. Güncel değerleri denetlemek için
 > **Önemli:** `claude` komutunu doğrudan çalıştırmak, bu terminalde aşağıdaki
 > ortam değişkenleri export edilmiş değilse Ponte'yi devreye sokmaz; Claude
 > Code kayıtlı eski claude.ai hesabıyla açılmaya devam eder. Ponte üzerinden
-> çalıştırmak için `gw --openai` / `gw --deepseek` kullanın ya da aşağıdaki
+> çalıştırmak için `ponte --openai` / `ponte --deepseek` kullanın ya da aşağıdaki
 > değişkenleri aynı terminalde export edin. Kayıtlı claude.ai hesabı arayüzde
-> görünse bile `gw` alt sürecinde `ANTHROPIC_AUTH_TOKEN` önceliklidir; hangi
+> görünse bile `ponte` alt sürecinde `ANTHROPIC_AUTH_TOKEN` önceliklidir; hangi
 > modelin kullanıldığını `--output-format json` çıktısındaki `modelUsage`
 > alanından doğrulayabilirsiniz.
 
 Doğrudan ortam değişkenleriyle:
 
 ```bash
-gw serve  # ayrı bir terminalde; token dosyasını oluşturur
-gw token  # yerel gateway token'ını yazdırır
+ponte serve  # ayrı bir terminalde; token dosyasını oluşturur
+ponte token  # yerel gateway token'ını yazdırır
 
 export ANTHROPIC_BASE_URL="http://127.0.0.1:<port>"
 export ANTHROPIC_AUTH_TOKEN="<yerel-gateway-token>"
@@ -176,21 +188,21 @@ claude
 ```
 
 Port varsayılan olarak `8787`'dir; `<port>` yerine yapılandırdığınız portu
-koyun. `gw token` çıktısı bir sırdır, paylaşılmamalıdır.
+koyun. `ponte token` çıktısı bir sırdır, paylaşılmamalıdır.
 
 Veya sarmalayıcı ile:
 
 ```bash
-gw --openai                    # OpenAI OAuth oturumu
-gw --deepseek                  # DeepSeek API anahtarı
-gw --openai --model opus       # kalan argümanlar claude'a aynen gider
-gw                             # config.toml içindeki default_provider
+ponte --openai                    # OpenAI OAuth oturumu
+ponte --deepseek                  # DeepSeek API anahtarı
+ponte --openai --model opus       # kalan argümanlar claude'a aynen gider
+ponte                             # config.toml içindeki default_provider
 ```
 
-`gw` gateway ayakta değilse arka planda `python -m ponte serve` başlatır,
+`ponte` gateway ayakta değilse arka planda `python -m ponte serve` başlatır,
 `/healthz` ve `/v1/auth-check` ile hazır olduğunu doğrular. Başlatma sorunu
 olursa `~/.ponte/logs/gateway.log` dosyasının son satırlarını gösterir.
-Gateway'i elle başlatmak için `gw serve` kullanılabilir.
+Gateway'i elle başlatmak için `ponte serve` kullanılabilir.
 
 Sarmalayıcı yalnızca alt sürecin ortam kopyasına şunları ekler:
 
@@ -204,7 +216,7 @@ Sarmalayıcı yalnızca alt sürecin ortam kopyasına şunları ekler:
   sağlayıcının Opus alias'ına bağlanır; böylece menüdeki built-in Fable
   seçimi varsayılan sağlayıcıya kaymaz.
 
-Bu nedenle farklı terminallerde `gw --openai` ve `gw --deepseek` oturumları
+Bu nedenle farklı terminallerde `ponte --openai` ve `ponte --deepseek` oturumları
 birbirinin ortamını değiştirmez; her çocuk süreç kendi `openai/...` veya
 `deepseek/...` model önekini taşır. Varsa `ANTHROPIC_API_KEY`,
 `CLAUDE_CODE_OAUTH_TOKEN` ve doğrudan bulut sağlayıcı anahtarları yalnızca
@@ -214,8 +226,8 @@ birbirinin ortamını değiştirmez; her çocuk süreç kendi `openai/...` veya
 
 ## Claude Desktop — Third-Party Inference (Gateway)
 
-Önce gateway'i başlatın (`gw serve` veya bir `gw` oturumu) ve yerel gateway
-token'ını `gw token` ile öğrenin.
+Önce gateway'i başlatın (`ponte serve` veya bir `ponte` oturumu) ve yerel gateway
+token'ını `ponte token` ile öğrenin.
 
 1. Claude Desktop'ta **Help > Troubleshooting > Enable Developer Mode** seçin
    ve uygulamayı yeniden başlatın.
@@ -266,7 +278,7 @@ kimlikleri gereklidir. Liste boşsa veya istemci `/v1/models` çağırmazsa
 modeline düşer; `default_provider` ve eşlemeler `config.toml` içinde tanımlıdır.
 İlk modelin çalışması için seçili sağlayıcının kimlik bilgisinin yapılandırılmış
 olması gerekir; örneğin DeepSeek için `DEEPSEEK_API_KEY`, OpenAI için
-`gw login openai`.
+`ponte login openai`.
 
 Model keşfi Claude Code açılışında yapılır; yeni listeyi görmek için Claude
 Code oturumunu kapatıp yeniden açın. OpenAI hesap kataloğu gateway tarafında
@@ -325,7 +337,7 @@ varsayılan namespace olarak kaldı. Ayrıntılar için
 |----------|------|
 | `POST /v1/messages` | Anthropic Messages; `stream: true` ile SSE, değilse JSON |
 | `GET /v1/models` | Sağlayıcı önekli modeller; Claude keşfiyle uyumlu sıralama |
-| `GET /v1/auth-check` | `gw` sarmalayıcısının hızlı token doğrulaması |
+| `GET /v1/auth-check` | `ponte` sarmalayıcısının hızlı token doğrulaması |
 | `GET /healthz` | Kimlik gerektirmeyen sağlık ve OAuth doğrulama durumu |
 | `GET`/`HEAD /api/hello` | Claude Code isteğe bağlı bağlantı ısıtma probe'u |
 
@@ -352,7 +364,7 @@ içerik blokları ağ isteğinden önce net bir 400 hatasıyla reddedilir.
 ## Güvenlik ve gizlilik
 
 - Token dosyaları atomik olarak yazılır, dizin `0700`, dosyalar `0600`
-  izinleriyle korunur (POSIX). Bu dosyaları veya `gw token` çıktısını
+  izinleriyle korunur (POSIX). Bu dosyaları veya `ponte token` çıktısını
   paylaşmayın, repoya eklemeyin.
 - OAuth authorization URL'lerindeki `id_token_hint` terminale yazdırılmaz.
   Hiçbir token isteğe, URL'ye veya kaynağa gömülmez.
@@ -363,7 +375,7 @@ içerik blokları ağ isteğinden önce net bir 400 hatasıyla reddedilir.
 - Token rotasyonu eşzamanlı isteklerde `filelock` ile sıraya sokulur; eski
   refresh token iki süreç tarafından yarış halinde kullanılmaz. Yenileme
   başarısız olursa hata koduna göre kullanılamayan token'lar temizlenir ve
-  yeniden `gw login openai` istenir.
+  yeniden `ponte login openai` istenir.
 - ChatGPT OAuth ve Responses çağrıları yalnızca OpenAI'nin resmi uç noktalarına
   gider; ChatGPT web arka uçları kullanılmaz. Bu proje OpenAI veya Anthropic
   tarafından desteklenmez veya onlarla bağlantılı değildir.
@@ -378,7 +390,7 @@ python scripts/probe_tool_format.py --dry-run
 
 Test paketi; OAuth/PKCE akışı, token rotasyonu ve hata temizliği, çeviri ve
 SSE durum makinesi, OpenAI/DeepSeek sağlayıcıları, yönlendirme, Desktop
-başlık esnekliği, model keşfi sırası, `gw` sarmalayıcısının gerçek bir gateway
+başlık esnekliği, model keşfi sırası, `ponte` sarmalayıcısının gerçek bir gateway
 başlatması ve alt-süreç ortam izolasyonunu kapsar. Bir gerçek ağ çağrısı veya
 gerçek OAuth hesabı gerektiren canlı tool-format probe'u opt-in'dir; bu repodaki
 2026-12-18 koşusunun kanıtları `docs/probes/2026-12-18T150756Z/` altındadır.

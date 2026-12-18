@@ -412,7 +412,7 @@ async def test_openai_missing_login_is_a_clear_503() -> None:
 
     with tempfile.TemporaryDirectory() as tmp:
         provider = OpenAIProvider(parse_config({}), CredentialStore(Path(tmp)))
-        with pytest.raises(ProviderUnavailableError, match="gw login openai") as error:
+        with pytest.raises(ProviderUnavailableError, match="ponte login openai") as error:
             await provider.create_message(_messages(), upstream_model="gpt-6.2-sol", stream=True)
     assert error.value.status_code == 503
     assert error.value.code == "openai_not_logged_in"

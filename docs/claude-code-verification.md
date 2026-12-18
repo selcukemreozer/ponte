@@ -2,7 +2,7 @@
 
 **Tarih:** 2026-12-18
 **Claude Code:** 2.1.332
-**Sağlayıcı:** OpenAI OAuth (`gw --openai`)
+**Sağlayıcı:** OpenAI OAuth (`ponte --openai`)
 **Gateway:** `http://127.0.0.1:8787`
 **Durum:** İki gerçek Claude Code çağrısı da başarılı.
 
@@ -11,7 +11,7 @@
 Komut, geçici bir çalışma klasöründen Ponte sarmalayıcısıyla çalıştırıldı:
 
 ```bash
-gw --openai -p \
+ponte --openai -p \
   "Reply with exactly PONTE_GATEWAY_OK and nothing else." \
   --output-format json --max-turns 2 --no-session-persistence
 ```
@@ -39,7 +39,7 @@ PONTE_CLAUDE_READ_TOOL_7f3a9c2e
 Ardından Claude Code'a dosyayı yalnızca `Read` aracıyla okuması istendi:
 
 ```bash
-gw --openai -p \
+ponte --openai -p \
   "Use the Read tool to read hello.txt in the current directory, then reply with the file content only. Do not use any other tool." \
   --allowedTools Read --output-format json --max-turns 5 --no-session-persistence
 ```
@@ -82,7 +82,7 @@ deepseek/claude-gateway-deepseek-flash → deepseek-flash
 
 Seçici etiketleri `OpenAI · GPT-6.3-Astra` gibi native adı ve sağlayıcıyı
 gösterir; native `openai/gpt-6.3-astra` kimlikleri de API yanıtında kalır.
-Alias'lar `gw --openai --model openai/gpt-6.3-astra` gibi doğrudan kullanımı
+Alias'lar `ponte --openai --model openai/gpt-6.3-astra` gibi doğrudan kullanımı
 engellemez.
 
 Yeni kod ayrı bir in-process gateway üzerinde canlı olarak doğrulandı:
