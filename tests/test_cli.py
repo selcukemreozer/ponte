@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from ponte import cli
 from ponte.cli import _parse_wrapper_args
 from ponte.config import parse_config
 from ponte.launcher import build_child_environment
@@ -238,3 +239,33 @@ def test_console_help_and_version() -> None:
         [str(ponte), "--version"], capture_output=True, text=True, timeout=10, check=False
     )
     assert version.returncode == 0 and version.stdout.strip().startswith("Ponte ")
+
+
+def test_stop_removes_stale_pid_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PONTE_HOME", str(tmp_path))
+    process = subprocess.Popen([sys.executable, "-c", "pass"])
+    process.wait()
+    pid_file = tmp_path / "gateway.pid"
+    pid_file.write_text(f"{process.pid}\n")
+    assert cli.command_stop([]) == 0
+    assert not pid_file.exists()
+
+
+def test_stop_refuses_unrelated_live_pid(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PONTE_HOME", str(tmp_path))
+    pid_file = tmp_path / "gateway.pid"
+    pid_file.write_text(f"{os.getpid()}\n")
+    assert cli.command_stop([]) == 1
+    assert pid_file.exists()
+
+
+def test_serve_reports_already_running_gateway(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("PONTE_HOME", str(tmp_path))
+    monkeypatch.setenv("PONTE_CONFIG", str(tmp_path / "config.toml"))
+    monkeypatch.setattr(cli, "gateway_health", lambda base_url: {"service": "ponte"})
+    assert cli.command_serve([]) == 1
+    captured = capsys.readouterr()
+    assert "zaten çalışıyor" in captured.err
+    assert "ponte stop" in captured.err

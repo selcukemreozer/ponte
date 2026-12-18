@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import os
+import signal
+import subprocess
 import sys
+import time
 import urllib.parse
 import webbrowser
 
@@ -14,8 +18,9 @@ from .auth.token_store import CredentialStore
 from .config import ConfigStore
 from .errors import ConfigError
 from .gateway_token import get_or_create_gateway_token
-from .launcher import GatewayLaunchError, run_claude_subprocess
+from .launcher import GatewayLaunchError, gateway_health, run_claude_subprocess
 from .paths import ponte_home
+from .security import atomic_write_text
 
 MAIN_HELP = """\
 ponte — Ponte local gateway
@@ -23,6 +28,7 @@ ponte — Ponte local gateway
 Kullanım:
   ponte login openai [--callback-port PORT] [--timeout SANİYE] [--no-browser]
   ponte serve [--port PORT] [--log-level LEVEL]
+  ponte stop
   ponte token
   ponte [--openai | --deepseek] [claude args...]
   ponte --help
@@ -57,6 +63,34 @@ def _serve_parser() -> argparse.ArgumentParser:
     parser.add_argument("--port", type=int, default=None)
     parser.add_argument("--log-level", default="info")
     return parser
+
+
+def _gateway_pid_path():
+    return ponte_home() / "gateway.pid"
+
+
+def _process_is_ponte_gateway(pid: int) -> bool:
+    """Best-effort check that a PID is our gateway, not a reused number."""
+
+    if os.name != "posix":
+        return True
+    try:
+        command = subprocess.check_output(
+            ["ps", "-p", str(pid), "-o", "command="],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    lowered = command.lower()
+    return "ponte" in lowered and "serve" in lowered
+
+
+def _gateway_base(config, port: int) -> str:
+    host = config.gateway.host
+    if host == "::1":
+        host = "[::1]"
+    return f"http://{host}:{port}"
 
 
 def _print_login_message(url: str, *, no_browser: bool) -> bool:
@@ -125,6 +159,15 @@ def command_serve(args: list[str]) -> int:
         if not 1 <= port <= 65535:
             print("Hata: Port 1..65535 aralığında olmalı.", file=sys.stderr)
             return 2
+        base_url = _gateway_base(config, port)
+        if gateway_health(base_url) is not None:
+            print(
+                f"Ponte gateway zaten çalışıyor: {base_url}. "
+                "İkinci bir sunucu başlatılmadı. Mevcut sunucuyu durdurmak için "
+                "`ponte stop` çalıştırın.",
+                file=sys.stderr,
+            )
+            return 1
         token = runtime.token(config)
         del token  # create the persistent credential without printing it here
         app = create_app(runtime)
@@ -134,7 +177,16 @@ def command_serve(args: list[str]) -> int:
         )
         import uvicorn
 
-        uvicorn.run(app, host=config.gateway.host, port=port, log_level=ns.log_level)
+        pid_path = _gateway_pid_path()
+        atomic_write_text(pid_path, f"{os.getpid()}\n")
+        try:
+            uvicorn.run(app, host=config.gateway.host, port=port, log_level=ns.log_level)
+        finally:
+            try:
+                if pid_path.exists() and pid_path.read_text().strip() == str(os.getpid()):
+                    pid_path.unlink()
+            except OSError:
+                pass
         return 0
     except (ConfigError, OSError) as exc:
         print(f"Hata: {exc}", file=sys.stderr)
@@ -149,6 +201,65 @@ def command_token() -> int:
     except (ConfigError, OSError) as exc:
         print(f"Hata: {exc}", file=sys.stderr)
         return 1
+
+
+def command_stop(args: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="ponte stop")
+    parser.parse_args(args)
+    pid_path = _gateway_pid_path()
+    try:
+        pid = int(pid_path.read_text(encoding="utf-8").strip())
+    except FileNotFoundError:
+        print("Ponte gateway çalışmıyor (pid dosyası yok).")
+        return 0
+    except (OSError, ValueError):
+        try:
+            pid_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        print("Ponte gateway çalışmıyor (geçersiz pid dosyası kaldırıldı).")
+        return 0
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        pid_path.unlink(missing_ok=True)
+        print("Ponte gateway zaten çalışmıyor (eski pid dosyası kaldırıldı).")
+        return 0
+    except PermissionError:
+        print(f"Hata: PID {pid} sürecini durdurma izni yok.", file=sys.stderr)
+        return 1
+    if not _process_is_ponte_gateway(pid):
+        print(
+            f"Hata: PID {pid} artık bir Ponte gateway sürecine ait görünmüyor. "
+            "Yanlış bir süreci durdurmamak için işlem yapılmadı.",
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pid_path.unlink(missing_ok=True)
+        print("Ponte gateway durduruldu.")
+        return 0
+    except OSError as exc:
+        print(f"Hata: Ponte gateway durdurulamadı: {exc}", file=sys.stderr)
+        return 1
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            break
+        time.sleep(0.1)
+    else:
+        print(
+            f"Uyarı: PID {pid} süreci 5 saniye içinde sonlanmadı; hâlâ kapanıyor olabilir.",
+            file=sys.stderr,
+        )
+        return 1
+    pid_path.unlink(missing_ok=True)
+    print(f"Ponte gateway durduruldu (PID {pid}).")
+    return 0
 
 
 def _parse_wrapper_args(args: list[str]) -> tuple[str | None, list[str]]:
@@ -198,6 +309,8 @@ def main(argv: list[str] | None = None) -> int:
         return command_login(args[1:])
     if args[0] == "serve":
         return command_serve(args[1:])
+    if args[0] == "stop":
+        return command_stop(args[1:])
     if args[0] == "token":
         return command_token()
     return command_wrapper(args)

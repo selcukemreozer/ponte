@@ -209,6 +209,12 @@ ponte                             # config.toml içindeki default_provider
 olursa `~/.ponte/logs/gateway.log` dosyasının son satırlarını gösterir.
 Gateway'i elle başlatmak için `ponte serve` kullanılabilir.
 
+`ponte serve` çalıştırırken `address already in use` görürseniz gateway zaten
+arka planda çalışıyordur; ikinci sunucuya gerek yoktur. Mevcut gateway'i
+kapatmak için `ponte stop`, ardından ön planda yeniden başlatmak için
+`ponte serve` kullanın. Claude Code oturumlarını kapatmak arka plandaki
+gateway'i kendiliğinden durdurmaz.
+
 Sarmalayıcı yalnızca alt sürecin ortam kopyasına şunları ekler:
 
 - `ANTHROPIC_BASE_URL=http://127.0.0.1:<port>`;
