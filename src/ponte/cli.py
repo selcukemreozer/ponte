@@ -21,6 +21,7 @@ from .gateway_token import get_or_create_gateway_token
 from .launcher import GatewayLaunchError, gateway_health, run_claude_subprocess
 from .paths import ponte_home
 from .security import atomic_write_text
+from .update import UpdateError, update_checkout
 
 MAIN_HELP = """\
 ponte — Ponte local gateway
@@ -29,6 +30,7 @@ Kullanım:
   ponte login openai [--callback-port PORT] [--timeout SANİYE] [--no-browser]
   ponte serve [--port PORT] [--log-level LEVEL]
   ponte stop
+  ponte update
   ponte token
   ponte [--openai | --deepseek] [claude args...]
   ponte --help
@@ -262,6 +264,39 @@ def command_stop(args: list[str]) -> int:
     return 0
 
 
+def command_update(args: list[str]) -> int:
+    argparse.ArgumentParser(prog="ponte update").parse_args(args)
+    try:
+        result = update_checkout()
+    except UpdateError as exc:
+        print(f"Hata: {exc}", file=sys.stderr)
+        return 1
+    if result.status == "updated":
+        print(
+            f"Ponte güncellendi: {result.before[:7]} → {result.after[:7]} "
+            f"({result.behind} commit, {result.upstream})."
+        )
+        if result.dependencies_changed:
+            print(
+                "pyproject.toml değişti; bağımlılıkları yenilemek için klonda "
+                "`pipx install --editable . --force` (veya "
+                "`uv tool install --editable . --force`) çalıştırın."
+            )
+        print(
+            "Çalışan bir gateway eski kodu kullanmaya devam eder; etkinleştirmek "
+            "için `ponte stop` ardından `ponte serve` (veya yeni bir `ponte` oturumu) kullanın."
+        )
+        return 0
+    if result.status == "local-ahead":
+        print(
+            f"Karşılaştırıldı ({result.upstream}): yerel '{result.branch}' dalı "
+            f"{result.ahead} commit ileride; güncelleme yok."
+        )
+        return 0
+    print(f"Ponte güncel: {result.branch} = {result.upstream} ({result.after[:7]}).")
+    return 0
+
+
 def _parse_wrapper_args(args: list[str]) -> tuple[str | None, list[str]]:
     provider: str | None = None
     remaining = list(args)
@@ -311,6 +346,8 @@ def main(argv: list[str] | None = None) -> int:
         return command_serve(args[1:])
     if args[0] == "stop":
         return command_stop(args[1:])
+    if args[0] == "update":
+        return command_update(args[1:])
     if args[0] == "token":
         return command_token()
     return command_wrapper(args)

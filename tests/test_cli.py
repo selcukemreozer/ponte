@@ -246,6 +246,7 @@ def test_console_help_and_version() -> None:
     assert help_result.returncode == 0
     assert "ponte login openai" in help_result.stdout
     assert "ponte serve" in help_result.stdout
+    assert "ponte update" in help_result.stdout
     version = subprocess.run(
         [str(ponte), "--version"], capture_output=True, text=True, timeout=10, check=False
     )

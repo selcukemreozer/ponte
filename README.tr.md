@@ -40,7 +40,7 @@ kullanabilir.
   `deepseek-v4-pro` modeline, `claude-sonnet*` ve `claude-haiku*` aileleri
   `deepseek-flash` modeline eşlenir.
 - Çalışırken TOML yapılandırmasını yeniden okuyan sağlayıcı/model yönlendirmesi.
-- `ponte login openai`, `ponte serve`, `ponte token` ve `ponte [--openai|--deepseek]
+- `ponte login openai`, `ponte serve`, `ponte update`, `ponte token` ve `ponte [--openai|--deepseek]
   [claude args...]` komutları; isteğe bağlı otomatik gateway başlatma.
 - Warp Terminal'de ajan komut eşlemesiyle Claude Code sekme logosu.
 
@@ -108,6 +108,24 @@ arama sırası: `PONTE_CONFIG`, çalışma dizinindeki `config.toml`, sonra
 değiştirebilir. `config.toml`, token'lar ve probe çıktıları `.gitignore`
 tarafından korunur; repoda sabit API anahtarı, token veya OAuth `client_id`
 yoktur.
+
+## Güncelleme
+
+Editable kurulumu upstream'iyle karşılaştırıp güncellemek için:
+
+```bash
+ponte update
+```
+
+Komut yalnızca git klonundan yapılan editable kurulumlarda çalışır.
+`git fetch` sonrasında yerel dal uzak dalın gerisindeyse `git merge --ff-only`
+ile ilerletilir. Yerel dal uzaktan ileriyse ya da iki dal ayrışmışsa hiçbir
+değişiklik zorla ezilmez; ayrışmış geçmişte komut hata verir. Çalışma
+ağacındaki değişiklikler birleştirmeyi engelliyorsa güncelleme yine uygulanmaz.
+`pyproject.toml` değiştiyse bağımlılıkları yenilemek için kurulum komutunu
+yeniden çalıştırın. Güncellemeden sonra çalışan gateway'i yeniden başlatmak
+için `ponte stop` ardından `ponte serve` (veya yeni bir `ponte` oturumu)
+kullanın.
 
 ## Hızlı başlangıç
 

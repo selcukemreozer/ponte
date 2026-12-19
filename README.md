@@ -40,7 +40,7 @@ local clients that speak the Anthropic Messages API can use the same endpoint.
   maps to `deepseek-v4-pro`, while `claude-sonnet*` and `claude-haiku*` map to
   `deepseek-flash`.
 - Provider and model routing that reloads the TOML configuration while running.
-- `ponte login openai`, `ponte serve`, `ponte token`, and
+- `ponte login openai`, `ponte serve`, `ponte update`, `ponte token`, and
   `ponte [--openai|--deepseek] [claude args...]` commands, with optional
   automatic gateway startup.
 - Claude Code tab logo on Warp Terminal supplied by the agent command mapping.
@@ -108,6 +108,23 @@ current directory, then `~/.ponte/config.toml`. `PONTE_HOME` changes the root
 for all local files. Local `config.toml` files, tokens, and probe outputs are
 ignored by `.gitignore`; the repository contains no hard-coded API keys,
 tokens, or OAuth `client_id`.
+
+## Updating
+
+To compare the editable checkout with its upstream and update it:
+
+```bash
+ponte update
+```
+
+The command only works in git checkouts installed in editable mode. After
+`git fetch`, if the local branch is behind its upstream, it is advanced with
+`git merge --ff-only`. If the local branch is ahead or the histories have
+diverged, nothing is overwritten; a diverged history makes the command fail.
+Uncommitted changes that would block a merge also prevent the update. If
+`pyproject.toml` changed, rerun the install command to refresh dependencies.
+After updating, restart a running gateway with `ponte stop` followed by
+`ponte serve` (or start a new `ponte` session).
 
 ## Quick start
 
